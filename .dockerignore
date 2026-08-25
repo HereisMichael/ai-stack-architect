@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+.uv-cache
+.pytest_cache
+**/__pycache__
+**/*.pyc
+**/.next
+**/node_modules
+.tools
+coverage
+dist
+docs

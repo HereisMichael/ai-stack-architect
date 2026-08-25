@@ -39,9 +39,9 @@ source = { virtual = "." }
 [package.dev-dependencies]
 dev = [
     { name = "httpx" },
-    { name = "psycopg", extra = ["binary"] },
     { name = "pytest" },
     { name = "pytest-asyncio" },
+    { name = "pyyaml" },
     { name = "testcontainers", extra = ["redis"] },
 ]
 
@@ -50,9 +50,9 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx", specifier = ">=0.27,<1" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3,<4" },
     { name = "pytest", specifier = ">=8,<9" },
     { name = "pytest-asyncio", specifier = ">=0.24,<1" },
+    { name = "pyyaml", specifier = ">=6,<7" },
     { name = "testcontainers", extras = ["postgres", "redis"], specifier = ">=4,<5" },
 ]
 
@@ -75,6 +75,7 @@ dependencies = [
     { name = "ai-stack-domain" },
     { name = "alembic" },
     { name = "asyncpg" },
+    { name = "psycopg", extra = ["binary"] },
     { name = "redis" },
     { name = "sqlalchemy", extra = ["asyncio"] },
 ]
@@ -84,6 +85,7 @@ requires-dist = [
     { name = "ai-stack-domain", editable = "packages/domain" },
     { name = "alembic", specifier = ">=1,<2" },
     { name = "asyncpg", specifier = ">=0.29,<1" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3,<4" },
     { name = "redis", specifier = ">=5,<7" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2,<3" },
 ]

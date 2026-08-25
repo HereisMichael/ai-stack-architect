@@ -6,6 +6,7 @@ dependencies = [
   "ai-stack-domain",
   "alembic>=1,<2",
   "asyncpg>=0.29,<1",
+  "psycopg[binary]>=3,<4",
   "redis>=5,<7",
   "sqlalchemy[asyncio]>=2,<3",
 ]

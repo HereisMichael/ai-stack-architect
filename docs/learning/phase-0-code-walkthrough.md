@@ -335,3 +335,107 @@ Failed to resolve import "./workbench"
 2. 为什么 QueryClient 不应该直接作为模块级单例在服务端和客户端共享？
 3. 创建项目和启动 Run 为什么不能用 `Promise.all()` 并行？
 4. 组件测试、TypeScript、生产构建和截图审查分别能发现什么类型的问题？
+
+## 检查点 5：Docker Compose 与端到端 Smoke
+
+### 这个模块解决什么问题
+
+前四个检查点分别证明单个模块可工作，Compose 负责证明它们能以正确顺序组成一个系统。阶段 0 定义四个服务：
+
+- `postgres`：保存项目和 Run，是领域事实来源；
+- `redis`：阶段 0 只参与就绪检查，为后续缓存、锁和事件预留；
+- `api`：先执行 Alembic 迁移，再启动 FastAPI；
+- `web`：只调用公开 API，不接触 PostgreSQL 或 Redis。
+
+### 启动依赖怎样连接
+
+```text
+postgres -- healthcheck --+
+                           +--> api -- /health/ready --> web
+redis ---- healthcheck ---+                         |
+                                                     v
+                                              scripts/smoke.py
+                                                     |
+                        web=ok -> project=created -> run=INTAKE
+```
+
+`depends_on.condition=service_healthy` 表达的是可用性顺序，不只是进程创建顺序。API 容器只有在数据库和 Redis 健康后启动；Web 只有在 API 的真实就绪端点返回成功后启动。
+
+### TDD 与验证层次
+
+Compose 文件和 Dockerfile 实现前，3 个 smoke 契约测试因文件不存在而 Red。最小实现完成后的静态 Green 为：
+
+```text
+3 passed
+```
+
+静态契约保护四服务集合、健康依赖、异步/迁移驱动、浏览器隔离和非 root 用户。随后又为 `scripts/smoke.py` 增加行为测试，先因 `wait_until_web` 不存在而 Red，再实现 Workbench 检查并转 Green。
+
+真实 `docker compose config --quiet` 已通过。当前开发机的真实镜像构建仍需在 Docker Hub 授权链路恢复后复验：Docker Desktop 已配置内部代理，但 `auth.docker.io` 在本机 7897 代理上出现 TLS/EOF；该问题发生在 Redis 镜像授权阶段，尚未进入项目 Dockerfile 构建。CI 的 Compose Job 会在干净 GitHub Runner 上执行相同构建与 Smoke，避免把本机网络状态当作代码正确性证据。
+
+### 使用到的编程技巧
+
+1. **健康依赖而非延时等待**：不使用固定 `sleep` 猜服务何时可用，每个服务给出可观测健康条件。
+2. **迁移与 API 启动串联**：容器命令先执行 Alembic，迁移成功后才 `exec uvicorn`；失败时容器直接失败，不带着旧表结构提供流量。
+3. **运行时驱动分离**：`DATABASE_URL` 使用 asyncpg，`ALEMBIC_DATABASE_URL` 使用 psycopg，避免把异步引擎硬塞进同步迁移流程。
+4. **多阶段镜像**：构建阶段安装完整工具并编译，运行阶段只复制 `.venv` 或 Next standalone 产物，减少运行面。
+5. **非 root 用户**：API 使用 `app`，Web 使用 `nextjs`，降低应用进程被利用后的容器权限。
+6. **依赖锁冻结**：镜像内分别使用 `uv sync --frozen` 和 `pnpm install --frozen-lockfile`，构建不会静默改变版本。
+7. **Build-time 公开配置**：`NEXT_PUBLIC_API_BASE_URL` 作为 Web 构建参数；只有 `NEXT_PUBLIC_` 配置进入浏览器包，数据库连接不会传入 Web。
+8. **配置默认值插值**：Compose 使用 `${NAME:-default}`，十分钟启动不需要手工配置，真实端口或 Origin 仍可由 `.env` 覆盖。
+9. **条件轮询 Smoke**：脚本使用单调时钟和截止时间轮询 API/Web，而不是无限等待；就绪后再验证领域流程。
+10. **本机工具隔离**：缺少 Docker CLI 时，把官方 Compose 可执行文件放在已忽略的 `.tools/`，不修改系统 PATH 或仓库依赖。
+
+### 面试表达
+
+> 我的 Compose 不只负责拉起进程，还把健康依赖、迁移顺序和安全边界编码成契约。PostgreSQL 和 Redis 健康后 API 才启动，API 就绪后 Web 才启动；Web 只接收公开 API 地址。API 与 Web 都用多阶段、非 root 镜像。最后的 smoke 不看容器是否“Running”，而是真正访问 Web、创建项目、启动 Run 并回读 `INTAKE` 状态。
+
+### 理解检查
+
+1. 为什么 `depends_on` 只判断容器已创建还不够？
+2. Alembic 为什么使用独立的同步连接 URL？
+3. 为什么 `NEXT_PUBLIC_API_BASE_URL` 是构建参数，而数据库 URL 绝不能是？
+4. 静态 Compose 契约测试和真实端到端 Smoke 分别能发现什么问题？
+
+## 检查点 6：CI 门禁与中文运行手册
+
+### 这个模块解决什么问题
+
+CI 把个人电脑上的验证命令变成每次推送和 Pull Request 都会执行的团队契约；README 则把实现转成十分钟内可复现的演示路径。二者共同回答面试官最关心的一个问题：别人能否在干净环境中复现你的结论。
+
+### CI 三层门禁
+
+```text
+python job                         web job
+领域/API 单测                      API 客户端/组件测试
+真实 PostgreSQL 集成               TypeScript
+Compose 静态契约                   Next.js 生产构建
+        \                           /
+         +------ 两者都通过 -------+
+                       |
+                       v
+                 compose job
+          四镜像构建 -> 健康等待 -> smoke
+```
+
+Python 与 Web 可以并行，减少反馈时间；Compose Job 依赖两者成功后再执行昂贵构建。Compose 无论成功或失败都运行 `docker compose down`，避免 CI Runner 留下进程和网络。
+
+### 使用到的编程技巧
+
+1. **快速失败与分层成本**：便宜的单元、类型和组件测试先运行，较慢的四容器构建最后运行。
+2. **干净环境复现**：CI 使用 `--frozen` 锁定 Python 与 Node 依赖，防止本机缓存掩盖缺少依赖。
+3. **Job 依赖图**：`needs: [python, web]` 明确 Compose 是全栈集成门，而不是与基础检查重复竞争资源。
+4. **总会清理**：GitHub Actions 的 `if: always()` 表达 finally 语义。
+5. **文档即接口**：README 固定说明前置条件、启动、API 示例、测试、停止、数据删除风险、代理与端口排障。
+6. **危险命令分级**：普通停止使用 `docker compose down`；会删除 PostgreSQL 卷的 `--volumes` 被单独说明并标记用途。
+
+### 面试表达
+
+> 我把阶段 0 的质量门拆成 Python、Web、Compose 三层。前两层并行验证领域、数据库、HTTP、组件、类型和构建；只有它们通过才做四容器垂直 Smoke。Smoke 的通过条件不是端口打开，而是 Web 可访问、项目可创建、Run 可启动并回读为 `INTAKE`。README 给出十分钟演示路径和可恢复排障，同时把删除数据的命令明确隔离。
+
+### 理解检查
+
+1. 为什么 Compose Job 要依赖 Python 与 Web Job，而不是三者完全并行？
+2. 锁文件为什么必须和 `--frozen` 一起使用？
+3. CI 中 `if: always()` 对清理有什么意义？
+4. 为什么运行手册也属于系统接口的一部分？

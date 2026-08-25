@@ -28,6 +28,8 @@
 ## 配套文档
 
 - [AI Stack Architect 设计规格](../superpowers/specs/2026-08-25-ai-stack-architect-design.md)
+- [项目运行手册](../../README.md)
+- [阶段 0 中文代码导读](../learning/phase-0-code-walkthrough.md)
 
 ## 文件说明
 

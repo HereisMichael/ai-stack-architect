@@ -1,4 +1,5 @@
 from logging.config import fileConfig
+import os
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
@@ -7,6 +8,8 @@ from ai_stack_persistence.models import Base
 
 
 config = context.config
+if migration_url := os.getenv("ALEMBIC_DATABASE_URL"):
+    config.set_main_option("sqlalchemy.url", migration_url)
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 

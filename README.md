@@ -1,0 +1,184 @@
+# AI Stack Architect
+
+AI Stack Architect 是一个面向企业 RAG/Agent 场景的 AI 全栈解决方案架构 Agent 项目。它最终会从业务目标、数据边界、SLO、预算和技术约束出发，比较公有 MaaS、私有化和混合云方案，并用证据、容量计算、质量门和 Benchmark 解释决策。
+
+当前仓库完成的是阶段 0：工程骨架与可运行闭环。
+
+## 阶段 0 证明了什么
+
+阶段 0 已经具备以下模块：
+
+- 与 Web 框架和数据库框架解耦的 `Project`、`AgentRun` 领域模型与 Repository 契约；
+- PostgreSQL/pgvector 表结构、Alembic 迁移、异步 SQLAlchemy Repository 和租户隔离；
+- Redis 与 PostgreSQL 就绪检查；
+- FastAPI 项目创建、项目读取、空 Run 启动、Run 状态读取接口；
+- Next.js Trace Blueprint Workbench；
+- PostgreSQL、Redis、API、Web 四服务 Docker Compose；
+- Python、Web、Compose 三层 CI 门禁；
+- 单元、真实 PostgreSQL 集成、前端组件、构建契约与端到端 Smoke 测试。
+
+阶段 0 的 Run 固定停在 `INTAKE`。LangGraph、需求澄清、RAG、容量工具和多阶段状态迁移从阶段 1 开始实现。
+
+## 架构与设计链接
+
+- [已通过的完整设计规格](docs/superpowers/specs/2026-08-25-ai-stack-architect-design.md)
+- [阶段 0 实现计划](docs/superpowers/plans/2026-08-25-ai-stack-architect-phase-0-foundation.md)
+- [阶段 0 代码实现逻辑与学习导读](docs/learning/phase-0-code-walkthrough.md)
+- [Trace Blueprint 项目起始设计图](docs/architecture-visuals/ai-stack-architect-starting-design.html)
+- [视觉设计归档](docs/architecture-visuals/README.md)
+
+## 前置条件
+
+- Python 3.12；
+- [uv](https://docs.astral.sh/uv/)；
+- Node.js 24；
+- pnpm 11；
+- Docker Desktop，包含 Docker Compose；
+- 建议至少预留 4 GB 内存和 5 GB 磁盘空间用于首次镜像构建。
+
+项目不会要求真实云账号、模型密钥或外部写权限。`.env.example` 只包含本地开发配置；真实 `.env` 已被 Git 忽略。
+
+## 十分钟内启动
+
+PowerShell：
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build --detach --wait
+uv run python scripts/smoke.py
+```
+
+Bash：
+
+```bash
+cp .env.example .env
+docker compose up --build --detach --wait
+uv run python scripts/smoke.py
+```
+
+Smoke 成功后打开：
+
+- Workbench：<http://localhost:3000>
+- API 文档：<http://localhost:8000/docs>
+- API 就绪检查：<http://localhost:8000/api/health/ready>
+
+如果 Docker Desktop 已启动但终端找不到 `docker`，请先确认 Docker Desktop 的命令行工具已加入 PATH。本项目开发机也可以使用放在 `.tools/docker/` 下的本地 Compose 可执行文件；该目录不会提交到 Git。
+
+## 创建项目和空 Run
+
+在 Workbench 中填写租户标识与项目名称，点击“创建项目并启动运行”即可完成完整流程。
+
+也可以直接调用 API。以下 Bash 示例中的两个修改请求都显式携带相同的 `X-Tenant-ID`：
+
+```bash
+PROJECT=$(curl --silent --request POST http://localhost:8000/api/projects \
+  --header 'Content-Type: application/json' \
+  --header 'X-Tenant-ID: demo-tenant' \
+  --data '{"name":"企业 RAG 架构"}')
+
+PROJECT_ID=$(printf '%s' "$PROJECT" | python -c "import json,sys; print(json.load(sys.stdin)['project_id'])")
+
+curl --silent --request POST "http://localhost:8000/api/projects/$PROJECT_ID/runs" \
+  --header 'X-Tenant-ID: demo-tenant'
+```
+
+返回的 Run 应满足：
+
+```json
+{
+  "status": "INTAKE",
+  "version": 1
+}
+```
+
+实际响应还包含 `run_id`、`project_id`、`tenant_id` 和 UTC 时间。
+
+## 运行测试
+
+Python 单元、集成与 Compose 契约：
+
+```bash
+uv sync --frozen --all-packages
+uv run pytest tests/unit -v
+uv run pytest tests/integration -v -m integration
+uv run pytest tests/smoke/test_compose_contract.py -v -m smoke
+```
+
+集成测试使用 Testcontainers 启动临时 PostgreSQL，需要 Docker Desktop 正在运行。
+
+Web 测试、类型检查与生产构建：
+
+```bash
+pnpm install --frozen-lockfile
+pnpm test:web
+pnpm typecheck:web
+pnpm build:web
+```
+
+四服务端到端检查：
+
+```bash
+docker compose config --quiet
+docker compose up --build --detach --wait
+uv run python scripts/smoke.py
+```
+
+## 停止服务并保留数据
+
+停止并移除容器，但保留 PostgreSQL 数据卷：
+
+```bash
+docker compose down
+```
+
+仅在明确需要一个全新的本地数据库时使用：
+
+```bash
+docker compose down --volumes
+```
+
+`--volumes` 会删除本项目 Compose 管理的本地 PostgreSQL 数据，不能用于普通停止流程。
+
+## 故障排查
+
+### API 一直未就绪
+
+```bash
+docker compose ps
+docker compose logs api postgres redis
+```
+
+API 会先执行 Alembic 迁移，再启动服务；PostgreSQL 或 Redis 未健康时，API 不会进入健康状态。
+
+### Docker Hub 拉取出现 EOF 或 TLS 错误
+
+先确认代理端口确实可用，并检查 Docker Desktop 的代理设置。Codex 的 `HTTP_PROXY`/`HTTPS_PROXY` 不会自动替代 Docker Desktop 引擎代理。不要把代理凭据、完整连接串或 `.env` 内容粘贴进日志和 Issue。
+
+### 端口被占用
+
+可以在 `.env` 中增加非敏感端口覆盖：
+
+```dotenv
+POSTGRES_PORT=15432
+REDIS_PORT=16379
+API_PORT=18000
+WEB_PORT=13000
+```
+
+如果修改 API 或 Web 对外端口，还要同步调整 `WEB_ORIGIN`、`NEXT_PUBLIC_API_BASE_URL` 和 Smoke 地址。
+
+### Web 显示“服务未就绪”
+
+直接访问 <http://localhost:8000/api/health/ready>。如果返回 503，根据 `checks` 中的 `postgres`/`redis` 状态检查对应容器；响应不会暴露连接串或内部异常。
+
+## 阶段路线图
+
+1. 阶段 0：工程骨架与可运行闭环；
+2. 阶段 1：需求建模、LangGraph 状态机、澄清与恢复；
+3. 阶段 2：知识导入、混合检索、Evidence Snapshot 与引用校验；
+4. 阶段 3：显存、KV Cache、吞吐、节点、兼容性和 TCO 工具；
+5. 阶段 4：公有 MaaS、私有化、混合云三方案、质量门与 HITL；
+6. 阶段 5：完整 Workbench、SSE、Trace、证据和报告；
+7. 阶段 6：40 场景 Benchmark、回归、安全与发布门禁。
+
+每个阶段都会同步更新[中文代码导读](docs/learning/phase-0-code-walkthrough.md)，记录模块目的、实现技巧、依赖连接、测试证据与面试表达。
