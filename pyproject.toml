@@ -8,13 +8,14 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["packages/domain"]
+members = ["packages/domain", "packages/persistence"]
 
 [dependency-groups]
 dev = [
   "httpx>=0.27,<1",
   "pytest>=8,<9",
   "pytest-asyncio>=0.24,<1",
+  "psycopg[binary]>=3,<4",
   "testcontainers[postgres,redis]>=4,<5",
 ]
 
