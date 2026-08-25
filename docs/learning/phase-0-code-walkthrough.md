@@ -167,3 +167,88 @@ ModuleNotFoundError: No module named 'ai_stack_persistence'
 2. `flush()` 和 `commit()` 在本项目中分别由谁负责，为什么？
 3. 为什么集成测试不使用 SQLite 替代 PostgreSQL？
 4. 数据库已经有 `CHECK` 约束后，领域层为什么仍需要 `RunStatus`？
+
+## 检查点 3：FastAPI 应用与阶段 0 HTTP 契约
+
+### 这个模块解决什么问题
+
+API 是浏览器与领域能力之间的翻译层。它负责解析 HTTP 路径、请求头和 JSON，调用领域工厂与 Repository，再把类型化领域对象序列化为响应。阶段 0 暴露三类能力：
+
+- `/api/health/live` 与 `/api/health/ready`：区分进程存活和依赖就绪；
+- `/api/projects`：创建项目、按租户读取项目；
+- `/api/projects/{id}/runs` 与 `/api/runs/{id}`：启动状态为 `INTAKE` 的空运行、读取运行状态。
+
+### 请求怎样穿过不同模块
+
+```text
+HTTP 请求
+   |
+   v
+FastAPI Router -- 路径、请求体、X-Tenant-ID 校验
+   |
+   v
+领域工厂 -- new_project() / new_run()
+   |
+   v
+Repository Protocol -- 路由只知道业务存储契约
+   |
+   v
+dependencies.py -- 把 Protocol 装配成 SQLAlchemy Repository
+   |
+   v
+database_session -- 同一请求共享 Session，成功 commit，异常 rollback
+   |
+   v
+PostgreSQL
+```
+
+`main.py` 位于最外层组合根。只有这里知道如何创建数据库连接池、Redis 客户端、健康探针和 FastAPI 应用。这种集中装配避免每条路由各自读取配置或创建连接。
+
+### TDD 过程
+
+API 包实现前先创建 7 个路由测试，第一轮 Red 为：
+
+```text
+ModuleNotFoundError: No module named 'ai_stack_api'
+```
+
+测试使用内存 `FakeProjectRepository`、`FakeRunRepository` 与 `FakeHealthProbe` 覆盖生产依赖。Green 后验证了：
+
+```text
+7 passed
+```
+
+Fake 不是在模拟 SQLAlchemy 的内部调用，而是在实现与生产适配器相同的领域端口。这样测试关注的是 HTTP 契约和业务编排，不会因为 SQLAlchemy 的内部实现调整而脆弱；真实 SQL 行为已经由检查点 2 的集成测试负责。
+
+### 使用到的编程技巧
+
+1. **应用工厂**：`create_app()` 每次返回独立应用，测试可以覆盖依赖，生产仍可暴露模块级 `app` 给 Uvicorn。
+2. **组合根**：数据库、Redis 和健康探针只在 `main.py` 生命周期里实例化，使构造关系集中可见。
+3. **生成器依赖管理事务**：`database_session()` 在 `yield` 前提供 Session，在响应成功后提交，异常时回滚。
+4. **请求级依赖缓存**：FastAPI 默认缓存同一次请求对同一依赖函数的解析，因此启动 Run 时两个 Repository 共享同一个 Session 和事务。
+5. **依赖替换而非打补丁**：测试通过 `dependency_overrides` 注入 Fake，不修改全局模块，也不需要真实数据库。
+6. **DTO 与领域命令分离**：HTTP 请求体只允许 `name`；`tenant_id` 只能来自请求头，ID、时间、状态和版本仍由领域工厂生成。
+7. **租户存在性隐藏**：其他租户读取项目或 Run 时统一返回 404，避免泄漏资源是否存在。
+8. **存活与就绪分离**：`live` 只说明进程可以响应；`ready` 在 PostgreSQL 或 Redis 任一失败时返回 503，便于编排平台停止转发流量。
+9. **最小 CORS 白名单**：只允许配置的 Workbench Origin、必要方法和必要请求头，不使用任意来源通配符。
+10. **生命周期清理**：应用关闭时显式关闭 Redis 客户端和 SQLAlchemy Engine，防止测试或服务重载泄漏连接。
+
+### 模块边界为什么这样划分
+
+- `config.py` 只负责把环境变量解析成类型化配置；
+- `dependencies.py` 只负责把基础设施对象装配成路由依赖，并拥有请求事务；
+- `routes/` 只负责 HTTP 语义和用例编排；
+- `main.py` 只负责进程生命周期与总装配。
+
+这种划分把“变化原因”分开：改环境变量命名不需要动路由，替换数据库适配器不需要改业务 HTTP 契约，增加新路由也不需要复制连接管理代码。
+
+### 面试表达
+
+> 我把 FastAPI 当作输入适配器。路由把 HTTP 数据转换成领域命令，只依赖 Repository Protocol；生产环境通过 Depends 注入 SQLAlchemy 适配器，测试通过同一端口注入内存 Fake。数据库 Session 是请求级生成器依赖，成功统一提交、失败统一回滚。应用生命周期负责创建和释放共享连接，live/ready 分别表达进程存活和基础设施就绪，所有资源读取都在 SQL 查询边界带上租户作用域。
+
+### 理解检查
+
+1. 为什么路由不应该直接调用 `AsyncSession.execute()`？
+2. 启动 Run 时两个 Repository 为什么必须共享同一个请求 Session？
+3. 为什么其他租户访问资源时返回 404，而不是告诉对方“无权限访问这个已存在资源”？
+4. `live=200` 但 `ready=503` 对 Kubernetes 或其他调度平台分别意味着什么？
