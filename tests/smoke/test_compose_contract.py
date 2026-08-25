@@ -41,6 +41,18 @@ def test_compose_keeps_the_browser_behind_the_api_boundary() -> None:
 
 
 @pytest.mark.smoke
+def test_compose_only_exposes_user_facing_services_on_loopback() -> None:
+    services = yaml.safe_load(Path("compose.yaml").read_text(encoding="utf-8"))[
+        "services"
+    ]
+
+    assert "ports" not in services["postgres"]
+    assert "ports" not in services["redis"]
+    assert services["api"]["ports"] == ["127.0.0.1:${API_PORT:-8000}:8000"]
+    assert services["web"]["ports"] == ["127.0.0.1:${WEB_PORT:-3000}:3000"]
+
+
+@pytest.mark.smoke
 def test_containers_run_as_non_root_users() -> None:
     api_dockerfile = Path("apps/api/Dockerfile").read_text(encoding="utf-8")
     web_dockerfile = Path("apps/web/Dockerfile").read_text(encoding="utf-8")

@@ -32,6 +32,16 @@ export interface PhaseZeroApi {
   startRun(tenantId: string, projectId: string): Promise<AgentRunDto>;
 }
 
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`请求失败（HTTP ${status}）`);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 export class ApiClient implements PhaseZeroApi {
   private readonly baseUrl: string;
 
@@ -64,15 +74,7 @@ export class ApiClient implements PhaseZeroApi {
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
     const response = await fetch(`${this.baseUrl}${path}`, init);
     if (!response.ok) {
-      const body: unknown = await response.json().catch(() => null);
-      const detail =
-        typeof body === "object" &&
-        body !== null &&
-        "detail" in body &&
-        typeof body.detail === "string"
-          ? body.detail
-          : `请求失败（HTTP ${response.status}）`;
-      throw new Error(detail);
+      throw new ApiError(response.status);
     }
     return (await response.json()) as T;
   }

@@ -13,6 +13,12 @@ from urllib.request import Request, urlopen
 API_BASE_URL = os.getenv("SMOKE_API_BASE_URL", "http://localhost:8000").rstrip("/")
 WEB_BASE_URL = os.getenv("SMOKE_WEB_BASE_URL", "http://localhost:3000").rstrip("/")
 TENANT_ID = "smoke-tenant"
+WEB_MARKER = "AI Stack Architect"
+
+
+def is_workbench_page(html: str) -> bool:
+    """区分真正的 Workbench 页面和只返回 200 的占位服务。"""
+    return WEB_MARKER in html
 
 
 def request_json(path: str, *, method: str = "GET", body: dict[str, Any] | None = None) -> Any:
@@ -48,7 +54,8 @@ def wait_until_web(timeout_seconds: int = 90) -> None:
     while time.monotonic() < deadline:
         try:
             with urlopen(WEB_BASE_URL, timeout=5) as response:
-                if response.status == 200:
+                html = response.read().decode("utf-8", errors="replace")
+                if response.status == 200 and is_workbench_page(html):
                     return
         except (HTTPError, URLError, TimeoutError):
             pass

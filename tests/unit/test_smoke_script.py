@@ -3,6 +3,11 @@ from typing import Any
 from scripts import smoke
 
 
+def test_workbench_marker_distinguishes_the_real_page_from_a_generic_200() -> None:
+    assert smoke.is_workbench_page("<title>AI Stack Architect · 架构工作台</title>")
+    assert not smoke.is_workbench_page("<html><body>OK</body></html>")
+
+
 def test_smoke_validates_web_and_full_api_slice(
     monkeypatch: Any,
     capsys: Any,

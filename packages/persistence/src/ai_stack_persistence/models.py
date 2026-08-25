@@ -1,7 +1,15 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, String
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKeyConstraint,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -12,7 +20,14 @@ class Base(DeclarativeBase):
 
 class ProjectRow(Base):
     __tablename__ = "projects"
-    __table_args__ = (Index("ix_projects_tenant_id", "tenant_id"),)
+    __table_args__ = (
+        Index("ix_projects_tenant_id", "tenant_id"),
+        UniqueConstraint(
+            "project_id",
+            "tenant_id",
+            name="uq_projects_project_id_tenant_id",
+        ),
+    )
 
     project_id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), nullable=False)
@@ -25,6 +40,11 @@ class AgentRunRow(Base):
     __tablename__ = "agent_runs"
     __table_args__ = (
         Index("ix_agent_runs_tenant_id", "tenant_id"),
+        ForeignKeyConstraint(
+            ["project_id", "tenant_id"],
+            ["projects.project_id", "projects.tenant_id"],
+            name="fk_agent_runs_project_tenant",
+        ),
         CheckConstraint(
             "status IN ('INTAKE','CLARIFY','RESEARCH','SIZE','DESIGN','VALIDATE',"
             "'HUMAN_REVIEW','DELIVERED','PARTIAL','BLOCKED','REJECTED')",
@@ -33,11 +53,7 @@ class AgentRunRow(Base):
     )
 
     run_id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True)
-    project_id: Mapped[UUID] = mapped_column(
-        PG_UUID(as_uuid=True),
-        ForeignKey("projects.project_id"),
-        nullable=False,
-    )
+    project_id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), nullable=False)
     tenant_id: Mapped[str] = mapped_column(String(128), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     version: Mapped[int] = mapped_column(Integer, nullable=False)

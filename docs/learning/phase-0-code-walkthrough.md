@@ -139,27 +139,35 @@ ModuleNotFoundError: No module named 'ai_stack_persistence'
 
 这个区别很适合面试说明：`flush` 解决事务内 SQL 顺序和尽早发现约束错误，`commit` 才让事务结果正式生效。
 
+独立代码审查随后发现了另一条更深的租户不变量：如果 `agent_runs.project_id` 只外键到项目 ID，数据库仍可能接受“tenant-b 的 Run 指向 tenant-a 的 Project”。修复不是再加一条应用层 `if`，而是让 `projects(project_id, tenant_id)` 成为复合唯一键，并让 `agent_runs(project_id, tenant_id)` 通过复合外键引用它。这样无论写入来自 API、脚本还是未来任务队列，数据库都会拒绝租户错配。
+
+这项修复使用新的 `0002_tenant_project_fk` 迁移，而没有改写已经提交的 `0001_phase0`。Alembic 只记录迁移版本号，不会发现同名迁移文件后来被改过；直接修改 `0001` 会让已有数据卷误以为自己已经是最新结构。为此测试专门创建旧版结构，先升级到 `0001`，确认复合约束尚不存在，再升级到 `head` 并确认约束出现。这个用例保护的是“升级路径”，与只从空库迁移到最新版的测试互补。
+
 ### 使用到的编程技巧
 
 1. **异步上下文管理器**：`@asynccontextmanager` 保证每次使用 Session 后都执行正确的关闭流程，调用方使用 `async with` 即可表达资源边界。
 2. **类型化 ORM**：SQLAlchemy 2 的 `Mapped[T]` 与 `mapped_column()` 让表字段同时具备运行时映射和静态类型信息。
 3. **依赖倒置与适配器**：Repository 实现继承结构化 `Protocol`，对外暴露领域能力，对内隐藏 SQLAlchemy。
 4. **租户条件内聚**：每个读取查询同时使用对象 ID 与 `tenant_id`，避免先查后鉴权造成越权窗口。
-5. **数据库双重校验**：领域枚举防止应用内非法状态，数据库 `CHECK` 约束防止脚本或其他写入端绕过规则。
-6. **迁移与运行时驱动分离**：API 使用 `asyncpg` 获得异步 I/O；Alembic 使用同步 `psycopg`，保持迁移流程简单可靠。
-7. **真实依赖集成测试**：Testcontainers 启动临时 pgvector/PostgreSQL，验证的是真实 SQL、外键和迁移，而不是 SQLite 的近似行为。
-8. **故障信息收敛**：健康检查只返回组件是否可用，不把连接串、主机细节或异常文本暴露给客户端。
+5. **复合租户外键**：读取时用 ID + 租户过滤，写入时再由数据库保证父子记录的租户一致，形成读写双边界。
+6. **数据库双重校验**：领域枚举防止应用内非法状态，数据库 `CHECK` 约束防止脚本或其他写入端绕过规则。
+7. **迁移与运行时驱动分离**：API 使用 `asyncpg` 获得异步 I/O；Alembic 使用同步 `psycopg`，保持迁移流程简单可靠。
+8. **真实依赖集成测试**：Testcontainers 启动临时 pgvector/PostgreSQL，验证的是真实 SQL、外键和迁移，而不是 SQLite 的近似行为。
+9. **只追加迁移历史**：已提交的迁移视为不可变事件；结构修复新增 revision，并同时测试空库安装与旧库逐版升级。
+10. **故障信息收敛**：健康检查只返回组件是否可用，不把连接串、主机细节或异常文本暴露给客户端。
 
 ### 当前测试保护的行为
 
 - 从空数据库执行迁移后必须存在 `projects` 与 `agent_runs` 表；
+- 已执行原始 `0001` 的数据库升级到 `head` 后必须获得复合租户约束；
 - 项目和运行可以在同一事务写入并完整往返；
 - 使用其他租户标识读取项目时必须得到 `None`；
+- Run 使用与所属 Project 不同的租户时，提交必须触发数据库完整性错误；
 - 数据库连接在每个异步测试后正确释放。
 
 ### 面试表达
 
-> 我的持久化层是领域端口的 SQLAlchemy 适配器。领域模型不认识 ORM，Repository 负责双向映射；应用层拥有事务提交权。表结构由 Alembic 版本化，应用运行时走 asyncpg，测试则用 Testcontainers 在真实 PostgreSQL 上验证迁移、外键和租户隔离。同一事务创建父子对象时，我用 flush 保证父键先可见，同时保留整体回滚能力。
+> 我的持久化层是领域端口的 SQLAlchemy 适配器。领域模型不认识 ORM，Repository 负责双向映射；应用层拥有事务提交权。表结构由 Alembic 版本化，应用运行时走 asyncpg，测试则用 Testcontainers 在真实 PostgreSQL 上验证迁移、外键和租户隔离。同一事务创建父子对象时，我用 flush 保证父键先可见，同时保留整体回滚能力；Project 与 Run 之间再使用包含 tenant_id 的复合外键，让数据库本身拒绝跨租户父子关系。
 
 ### 理解检查
 
@@ -288,7 +296,7 @@ FastAPI /api
 
 测试先定义两组行为：
 
-1. API 客户端必须携带租户请求头，创建项目后能启动 Run，并把后端错误详情转成可读异常；
+1. API 客户端必须携带租户请求头，创建项目后能启动 Run；失败时只把 HTTP 状态码转成受控错误，不显示不可信的后端响应正文；
 2. Workbench 必须完成“健康检查 → 创建项目 → 启动 Run → 显示 `INTAKE`”，失败时给出可恢复提示。
 
 第一轮有效 Red 是：
@@ -308,7 +316,7 @@ Failed to resolve import "./workbench"
 ### 使用到的编程技巧
 
 1. **接口隔离**：组件依赖 `PhaseZeroApi`，而不是具体 `ApiClient`，让测试替身和未来 API 版本更容易接入。
-2. **泛型请求函数**：`request<T>()` 集中处理状态码、JSON 解析和错误详情，公开方法只描述业务 URL 与输入。
+2. **泛型请求函数**：`request<T>()` 集中处理状态码和成功响应 JSON；错误只生成带状态码的 `ApiError`，避免未来后端内部细节泄漏到页面。
 3. **末尾斜杠规范化**：构造客户端时去掉 base URL 的最后一个 `/`，避免拼接出双斜杠地址。
 4. **依赖型异步顺序**：创建 Run 必须使用刚创建项目的 ID，因此两个请求串行；健康检查独立交给 TanStack Query 缓存和定时刷新。
 5. **Mutation 状态机**：`isPending` 禁止重复提交，`data` 驱动成功视图，`error` 驱动恢复提示，不额外维护可推导的布尔状态。
@@ -369,7 +377,9 @@ Compose 文件和 Dockerfile 实现前，3 个 smoke 契约测试因文件不存
 3 passed
 ```
 
-静态契约保护四服务集合、健康依赖、异步/迁移驱动、浏览器隔离和非 root 用户。随后又为 `scripts/smoke.py` 增加行为测试，先因 `wait_until_web` 不存在而 Red，再实现 Workbench 检查并转 Green。
+静态契约保护四服务集合、健康依赖、异步/迁移驱动、浏览器隔离、回环端口绑定和非 root 用户。随后又为 `scripts/smoke.py` 增加行为测试：第一轮先因 `wait_until_web` 不存在而 Red；独立审查又用“任意 HTTP 200 页面也会通过”的反例推动第二轮 Red。现在脚本会读取 HTML 并核验 `AI Stack Architect` 页面标识，再执行项目与 Run API 流程。
+
+阶段 0 的容器 Smoke 有意保持轻量：它验证真实 Web 产物、服务连接和 API 领域闭环，但不模拟表单点击；表单的“填写 → 提交 → 显示 INTAKE”由 Testing Library 组件测试覆盖。后续如果需要验证浏览器中的 CORS、脚本运行时与点击链路，会在 UI 流程增长后加入 Playwright，而不是把“页面可识别”夸大成浏览器自动化。
 
 真实 `docker compose config --quiet` 已通过。当前开发机的真实镜像构建仍需在 Docker Hub 授权链路恢复后复验：Docker Desktop 已配置内部代理，但 `auth.docker.io` 在本机 7897 代理上出现 TLS/EOF；该问题发生在 Redis 镜像授权阶段，尚未进入项目 Dockerfile 构建。CI 的 Compose Job 会在干净 GitHub Runner 上执行相同构建与 Smoke，避免把本机网络状态当作代码正确性证据。
 
@@ -384,11 +394,12 @@ Compose 文件和 Dockerfile 实现前，3 个 smoke 契约测试因文件不存
 7. **Build-time 公开配置**：`NEXT_PUBLIC_API_BASE_URL` 作为 Web 构建参数；只有 `NEXT_PUBLIC_` 配置进入浏览器包，数据库连接不会传入 Web。
 8. **配置默认值插值**：Compose 使用 `${NAME:-default}`，十分钟启动不需要手工配置，真实端口或 Origin 仍可由 `.env` 覆盖。
 9. **条件轮询 Smoke**：脚本使用单调时钟和截止时间轮询 API/Web，而不是无限等待；就绪后再验证领域流程。
-10. **本机工具隔离**：缺少 Docker CLI 时，把官方 Compose 可执行文件放在已忽略的 `.tools/`，不修改系统 PATH 或仓库依赖。
+10. **最小网络暴露**：PostgreSQL/Redis 只在 Compose 网络可见，API/Web 的宿主机端口只绑定 `127.0.0.1`；这不会替代生产鉴权，但能缩小本地演示面的默认风险。
+11. **本机工具隔离**：缺少 Docker CLI 时，把官方 Compose 可执行文件放在已忽略的 `.tools/`，不修改系统 PATH 或仓库依赖。
 
 ### 面试表达
 
-> 我的 Compose 不只负责拉起进程，还把健康依赖、迁移顺序和安全边界编码成契约。PostgreSQL 和 Redis 健康后 API 才启动，API 就绪后 Web 才启动；Web 只接收公开 API 地址。API 与 Web 都用多阶段、非 root 镜像。最后的 smoke 不看容器是否“Running”，而是真正访问 Web、创建项目、启动 Run 并回读 `INTAKE` 状态。
+> 我的 Compose 不只负责拉起进程，还把健康依赖、迁移顺序和安全边界编码成契约。PostgreSQL 和 Redis 健康后 API 才启动，API 就绪后 Web 才启动；数据库与缓存不发布宿主机端口，API 与 Web 只绑定回环地址并使用非 root 镜像。最后的 smoke 不看容器是否“Running”，而是识别真实 Workbench 页面、创建项目、启动 Run 并回读 `INTAKE` 状态。
 
 ### 理解检查
 
@@ -431,7 +442,7 @@ Python 与 Web 可以并行，减少反馈时间；Compose Job 依赖两者成�
 
 ### 面试表达
 
-> 我把阶段 0 的质量门拆成 Python、Web、Compose 三层。前两层并行验证领域、数据库、HTTP、组件、类型和构建；只有它们通过才做四容器垂直 Smoke。Smoke 的通过条件不是端口打开，而是 Web 可访问、项目可创建、Run 可启动并回读为 `INTAKE`。README 给出十分钟演示路径和可恢复排障，同时把删除数据的命令明确隔离。
+> 我把阶段 0 的质量门拆成 Python、Web、Compose 三层。前两层并行验证领域、数据库、HTTP、组件、类型和构建；只有它们通过才做四容器垂直 Smoke。Smoke 的通过条件不是端口打开，而是 Web 返回可识别的 Workbench、项目可创建、Run 可启动并回读为 `INTAKE`。README 给出十分钟演示路径和可恢复排障，同时把删除数据的命令明确隔离。
 
 ### 理解检查
 

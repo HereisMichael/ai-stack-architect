@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ApiClient } from "./api";
+import { ApiClient, ApiError } from "./api";
 
 
 describe("ApiClient", () => {
@@ -62,7 +62,7 @@ describe("ApiClient", () => {
     );
   });
 
-  it("turns API error details into a readable error", async () => {
+  it("turns an untrusted API response into a controlled status error", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(JSON.stringify({ detail: "Project not found" }), {
         status: 404,
@@ -72,8 +72,18 @@ describe("ApiClient", () => {
 
     const client = new ApiClient("http://api.test");
 
-    await expect(
-      client.startRun("tenant-a", "11111111-1111-4111-8111-111111111111"),
-    ).rejects.toThrow("Project not found");
+    const request = client.startRun(
+      "tenant-a",
+      "11111111-1111-4111-8111-111111111111",
+    );
+
+    await expect(request).rejects.toEqual(
+      expect.objectContaining<ApiError>({
+        name: "ApiError",
+        status: 404,
+        message: "请求失败（HTTP 404）",
+      }),
+    );
+    await expect(request).rejects.not.toThrow("Project not found");
   });
 });

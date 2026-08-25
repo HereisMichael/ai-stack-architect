@@ -71,14 +71,16 @@ describe("Workbench", () => {
   it("explains how to recover when project creation fails", async () => {
     const user = userEvent.setup();
     const api = createApi();
-    vi.mocked(api.createProject).mockRejectedValueOnce(new Error("API 暂时不可用"));
+    vi.mocked(api.createProject).mockRejectedValueOnce(
+      new Error("请求失败（HTTP 503）"),
+    );
     renderWorkbench(api);
 
     await user.type(screen.getByLabelText("项目名称"), "企业 RAG 架构");
     await user.click(screen.getByRole("button", { name: "创建项目并启动运行" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "API 暂时不可用，请检查服务状态后重试。",
+      "请求失败（HTTP 503），请检查服务状态后重试。",
     );
   });
 });

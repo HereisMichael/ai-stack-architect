@@ -9,7 +9,7 @@ AI Stack Architect 是一个面向企业 RAG/Agent 场景的 AI 全栈解决方�
 阶段 0 已经具备以下模块：
 
 - 与 Web 框架和数据库框架解耦的 `Project`、`AgentRun` 领域模型与 Repository 契约；
-- PostgreSQL/pgvector 表结构、Alembic 迁移、异步 SQLAlchemy Repository 和租户隔离；
+- PostgreSQL/pgvector 表结构、Alembic 迁移、异步 SQLAlchemy Repository，以及数据库级复合租户约束；
 - Redis 与 PostgreSQL 就绪检查；
 - FastAPI 项目创建、项目读取、空 Run 启动、Run 状态读取接口；
 - Next.js Trace Blueprint Workbench；
@@ -37,6 +37,8 @@ AI Stack Architect 是一个面向企业 RAG/Agent 场景的 AI 全栈解决方�
 - 建议至少预留 4 GB 内存和 5 GB 磁盘空间用于首次镜像构建。
 
 项目不会要求真实云账号、模型密钥或外部写权限。`.env.example` 只包含本地开发配置；真实 `.env` 已被 Git 忽略。
+
+阶段 0 是本机学习与面试演示环境，不是生产级多租户服务：它尚未实现登录、RBAC、SSO、正式密钥管理和网关鉴权。Compose 不向宿主机发布 PostgreSQL/Redis，Workbench 与 API 默认只绑定 `127.0.0.1`，避免把固定的本地开发凭据和未认证接口暴露到局域网。
 
 ## 十分钟内启动
 
@@ -159,13 +161,11 @@ API 会先执行 Alembic 迁移，再启动服务；PostgreSQL 或 Redis 未健�
 可以在 `.env` 中增加非敏感端口覆盖：
 
 ```dotenv
-POSTGRES_PORT=15432
-REDIS_PORT=16379
 API_PORT=18000
 WEB_PORT=13000
 ```
 
-如果修改 API 或 Web 对外端口，还要同步调整 `WEB_ORIGIN`、`NEXT_PUBLIC_API_BASE_URL` 和 Smoke 地址。
+PostgreSQL 与 Redis 只在 Compose 内部网络通信，不发布宿主机端口。如果修改 API 或 Web 对外端口，还要同步调整 `WEB_ORIGIN`、`NEXT_PUBLIC_API_BASE_URL` 和 Smoke 地址；两个用户界面端口仍只绑定本机回环地址。
 
 ### Web 显示“服务未就绪”
 

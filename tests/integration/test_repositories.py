@@ -1,4 +1,5 @@
 import pytest
+from sqlalchemy.exc import IntegrityError
 
 from ai_stack_domain import ProjectCreate, new_project, new_run
 from ai_stack_persistence import (
@@ -48,3 +49,21 @@ async def test_repository_enforces_tenant_scope(database: Database) -> None:
         )
 
     assert result is None
+
+
+@pytest.mark.integration
+async def test_run_cannot_reference_a_project_from_another_tenant(
+    database: Database,
+) -> None:
+    project = new_project(ProjectCreate(tenant_id="tenant-a", name="Tenant Boundary"))
+    mismatched_run = new_run(project.project_id, tenant_id="tenant-b")
+
+    async with database.session() as session:
+        await SqlAlchemyProjectRepository(session).add(project)
+        await session.commit()
+
+    async with database.session() as session:
+        await SqlAlchemyRunRepository(session).add(mismatched_run)
+        with pytest.raises(IntegrityError):
+            await session.commit()
+        await session.rollback()
