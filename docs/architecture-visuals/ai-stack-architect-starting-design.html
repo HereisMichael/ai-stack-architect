@@ -1,0 +1,1968 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Ai Stack Architect Starting Design</title>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
+</head>
+<body>
+<iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="Ai Stack Architect Starting Design" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;Ai Stack Architect Starting Design&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(26 28 31 / 49.4%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 14px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: var(--primary);
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans: -apple-system, system-ui, &quot;Segoe UI&quot;, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 430;
+  --font-weight-medium: 500;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --radius: var(--border-radius-lg, 12.5px);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html &gt; body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: 5px;
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-normal);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: pointer;
+  font-weight: var(--font-weight-medium, 500);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+
+b,
+strong,
+th {
+  font-weight: var(--font-weight-medium);
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table-responsive &gt; .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead th {
+  padding-block: 8px;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 6px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align=&quot;right&quot;]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align=&quot;center&quot;]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: superellipse(1.5);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+#widget &gt; :not(.card) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--popover-foreground);
+  background: var(--popover);
+  box-shadow: none;
+  font-size: var(--font-size-tooltip);
+  line-height: var(--line-height-tooltip);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.viz-badge {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: var(--font-weight-medium);
+}
+
+small,
+.text-small,
+.viz-badge {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+.btn {
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn-primary {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: padding-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: padding-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background: var(--secondary);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  padding: 0;
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  min-height: 26px;
+  margin-right: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: 28px;
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: superellipse(1.5);
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 72px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 32px 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+    linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 10px) 50%;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-select:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-check {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  border-color: var(--input);
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background-color: var(--secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 2px solid var(--primary);
+  background:
+    radial-gradient(circle, var(--primary-foreground) 0 2.5px, transparent 3px),
+    var(--primary);
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--primary);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: 0;
+  accent-color: var(--primary);
+  background: linear-gradient(
+      color-mix(in srgb, var(--foreground) 7%, transparent),
+      color-mix(in srgb, var(--foreground) 7%, transparent)
+    )
+    center / 100% 2px no-repeat;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-webkit-slider-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+    [aria-pressed=&quot;true&quot;],
+    [aria-selected=&quot;true&quot;],
+    .is-selected
+  ) {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: 16px !important;
+  height: 16px !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;style&gt;
+  @import url(&#x27;https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Noto+Sans+SC:wght@400;500&amp;family=Space+Grotesk:wght@400;500&amp;display=swap&#x27;);
+
+  #trace-blueprint {
+    color-scheme: light dark;
+    --tb-paper: light-dark(#F4F7FB, #08111D);
+    --tb-surface: light-dark(#FFFFFF, #0D1927);
+    --tb-ink: light-dark(#0D1B2A, #EAF1FA);
+    --tb-muted: light-dark(#5B6B7E, #91A3B8);
+    --tb-line: light-dark(#C9D5E2, #26384C);
+    --tb-blue: light-dark(#276EF1, #6EA1FF);
+    --tb-amber: light-dark(#F29D38, #FFB45A);
+    --tb-teal: light-dark(#0E8F78, #37C7AA);
+    --tb-red: light-dark(#C84C5A, #FF7B86);
+    --tb-grid: color-mix(in srgb, var(--tb-blue) 10%, transparent);
+    width: 100%;
+    color: var(--tb-ink);
+    background: transparent;
+    font-family: &quot;Noto Sans SC&quot;, system-ui, sans-serif;
+    font-weight: 400;
+  }
+  #trace-blueprint * { box-sizing: border-box; }
+  #trace-blueprint h1,
+  #trace-blueprint h2,
+  #trace-blueprint h3,
+  #trace-blueprint p { margin-top: 0; }
+  #trace-blueprint h1,
+  #trace-blueprint h2,
+  #trace-blueprint h3 { font-weight: 500; }
+  #trace-blueprint h1,
+  #trace-blueprint .tb-display { font-family: &quot;Space Grotesk&quot;, &quot;Noto Sans SC&quot;, sans-serif; }
+  #trace-blueprint code,
+  #trace-blueprint .tb-mono,
+  #trace-blueprint .tb-label,
+  #trace-blueprint .tb-meta { font-family: &quot;IBM Plex Mono&quot;, ui-monospace, monospace; }
+
+  #trace-blueprint .tb-sheet {
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(90deg, var(--tb-grid) 1px, transparent 1px),
+      linear-gradient(var(--tb-grid) 1px, transparent 1px),
+      var(--tb-paper);
+    background-size: 40px 40px;
+    border: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-sheet::before {
+    content: &quot;&quot;;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--tb-paper) 42%, transparent), var(--tb-paper) 18%, var(--tb-paper));
+  }
+  #trace-blueprint .tb-content { position: relative; z-index: 1; }
+
+  #trace-blueprint .tb-topline {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--tb-line);
+    color: var(--tb-muted);
+    text-transform: uppercase;
+    letter-spacing: .09em;
+  }
+  #trace-blueprint .tb-topline span:last-child { text-align: right; }
+
+  #trace-blueprint .tb-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+    min-height: 460px;
+    border-bottom: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-hero-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 56px 48px 38px;
+    border-right: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-hero-copy h1 {
+    margin-bottom: 18px;
+    max-width: 700px;
+    font-size: clamp(44px, 7vw, 82px);
+    letter-spacing: -.055em;
+    line-height: .95;
+  }
+  #trace-blueprint .tb-hero-copy h1 span { color: var(--tb-blue); }
+  #trace-blueprint .tb-thesis {
+    max-width: 640px;
+    color: var(--tb-muted);
+    font-size: clamp(15px, 1.8vw, 19px);
+    line-height: 1.8;
+  }
+  #trace-blueprint .tb-role {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 42px;
+    color: var(--tb-muted);
+  }
+  #trace-blueprint .tb-role::before {
+    content: &quot;&quot;;
+    width: 42px;
+    height: 2px;
+    background: var(--tb-blue);
+  }
+
+  #trace-blueprint .tb-signal-map {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: 42px 42px 38px;
+    background: color-mix(in srgb, var(--tb-surface) 78%, transparent);
+  }
+  #trace-blueprint .tb-signal-title { margin-bottom: 26px; color: var(--tb-muted); }
+  #trace-blueprint .tb-signal-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 14px;
+    min-height: 72px;
+  }
+  #trace-blueprint .tb-signal-step:not(:last-child)::before {
+    content: &quot;&quot;;
+    position: absolute;
+    left: 9px;
+    top: 20px;
+    bottom: -2px;
+    width: 2px;
+    background: var(--tb-blue);
+  }
+  #trace-blueprint .tb-signal-step.tb-human:not(:last-child)::before { background: var(--tb-amber); }
+  #trace-blueprint .tb-signal-dot {
+    position: relative;
+    z-index: 1;
+    width: 20px;
+    height: 20px;
+    border: 4px solid var(--tb-paper);
+    background: var(--tb-blue);
+    outline: 1px solid var(--tb-blue);
+  }
+  #trace-blueprint .tb-human .tb-signal-dot { background: var(--tb-amber); outline-color: var(--tb-amber); }
+  #trace-blueprint .tb-signal-copy b { display: block; margin-bottom: 4px; font-weight: 500; }
+  #trace-blueprint .tb-signal-copy span { color: var(--tb-muted); }
+
+  #trace-blueprint .tb-spec-ribbon {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-bottom: 1px solid var(--tb-line);
+    background: var(--tb-ink);
+    color: var(--tb-paper);
+  }
+  #trace-blueprint .tb-spec {
+    padding: 18px 16px;
+    border-right: 1px solid color-mix(in srgb, var(--tb-paper) 18%, transparent);
+  }
+  #trace-blueprint .tb-spec:last-child { border-right: 0; }
+  #trace-blueprint .tb-spec b,
+  #trace-blueprint .tb-spec span { display: block; }
+  #trace-blueprint .tb-spec b { font-family: &quot;Space Grotesk&quot;, &quot;Noto Sans SC&quot;, sans-serif; font-weight: 500; }
+  #trace-blueprint .tb-spec span { margin-top: 4px; color: color-mix(in srgb, var(--tb-paper) 68%, transparent); }
+
+  #trace-blueprint .tb-chapter {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    border-bottom: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-chapter:last-child { border-bottom: 0; }
+  #trace-blueprint .tb-chapter-rail {
+    position: relative;
+    padding: 54px 24px;
+    border-right: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-chapter-rail::after {
+    content: &quot;&quot;;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -1px;
+    width: 1px;
+    background: var(--tb-blue);
+  }
+  #trace-blueprint .tb-chapter-rail::before {
+    content: &quot;&quot;;
+    position: absolute;
+    top: 61px;
+    right: -6px;
+    width: 11px;
+    height: 11px;
+    background: var(--tb-paper);
+    border: 2px solid var(--tb-blue);
+    z-index: 1;
+  }
+  #trace-blueprint .tb-chapter:nth-of-type(4) .tb-chapter-rail::after,
+  #trace-blueprint .tb-chapter:nth-of-type(4) .tb-chapter-rail::before { color: var(--tb-amber); border-color: var(--tb-amber); background-color: var(--tb-amber); }
+  #trace-blueprint .tb-chapter:nth-of-type(5) .tb-chapter-rail::after,
+  #trace-blueprint .tb-chapter:nth-of-type(5) .tb-chapter-rail::before { color: var(--tb-teal); border-color: var(--tb-teal); background-color: var(--tb-teal); }
+  #trace-blueprint .tb-rail-index { color: var(--tb-blue); margin-bottom: 12px; }
+  #trace-blueprint .tb-rail-name {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    color: var(--tb-muted);
+    text-transform: uppercase;
+    letter-spacing: .12em;
+  }
+  #trace-blueprint .tb-chapter-body { padding: 54px 48px 64px; min-width: 0; }
+  #trace-blueprint .tb-chapter-head {
+    display: grid;
+    grid-template-columns: minmax(0, .85fr) minmax(280px, 1.15fr);
+    gap: 34px;
+    align-items: end;
+    margin-bottom: 38px;
+  }
+  #trace-blueprint .tb-chapter-head h2 {
+    margin-bottom: 0;
+    font-family: &quot;Space Grotesk&quot;, &quot;Noto Sans SC&quot;, sans-serif;
+    font-size: clamp(30px, 4vw, 48px);
+    letter-spacing: -.035em;
+    line-height: 1.08;
+  }
+  #trace-blueprint .tb-chapter-head p { margin-bottom: 0; color: var(--tb-muted); line-height: 1.75; }
+  #trace-blueprint .tb-label {
+    color: var(--tb-muted);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+
+  #trace-blueprint .tb-overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.28fr) minmax(280px, .72fr);
+    gap: 32px;
+  }
+  #trace-blueprint .tb-control-stack { display: grid; gap: 0; }
+  #trace-blueprint .tb-control-node {
+    position: relative;
+    padding: 18px 22px 18px 26px;
+    border: 1px solid var(--tb-line);
+    border-left: 4px solid var(--tb-blue);
+    background: color-mix(in srgb, var(--tb-surface) 86%, transparent);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  }
+  #trace-blueprint .tb-control-node b,
+  #trace-blueprint .tb-control-node span { display: block; }
+  #trace-blueprint .tb-control-node b { font-weight: 500; }
+  #trace-blueprint .tb-control-node span { margin-top: 5px; color: var(--tb-muted); }
+  #trace-blueprint .tb-control-node.tb-core {
+    border-left-color: var(--tb-amber);
+    background: color-mix(in srgb, var(--tb-amber) 9%, var(--tb-surface));
+  }
+  #trace-blueprint .tb-control-link {
+    width: 2px;
+    height: 22px;
+    margin-left: 32px;
+    background: var(--tb-blue);
+  }
+  #trace-blueprint .tb-control-link.tb-amber { background: var(--tb-amber); }
+  #trace-blueprint .tb-inline-agents {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 14px;
+    background: var(--tb-line);
+    border: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-inline-agents span { padding: 9px 7px; text-align: center; color: var(--tb-ink); background: var(--tb-paper); }
+
+  #trace-blueprint .tb-layer-stack { display: grid; gap: 12px; }
+  #trace-blueprint .tb-layer {
+    display: grid;
+    grid-template-columns: 66px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    padding: 16px 0;
+    border-top: 2px solid var(--tb-blue);
+  }
+  #trace-blueprint .tb-layer:nth-child(2) { border-color: var(--tb-teal); }
+  #trace-blueprint .tb-layer:nth-child(3) { border-color: var(--tb-amber); }
+  #trace-blueprint .tb-layer:nth-child(4) { border-color: var(--tb-muted); }
+  #trace-blueprint .tb-layer b { font-family: &quot;Space Grotesk&quot;, sans-serif; font-weight: 500; }
+  #trace-blueprint .tb-layer span { color: var(--tb-muted); }
+  #trace-blueprint .tb-deploy-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 24px;
+    background: var(--tb-line);
+    border: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-deploy {
+    padding: 16px;
+    background: var(--tb-surface);
+  }
+  #trace-blueprint .tb-deploy b,
+  #trace-blueprint .tb-deploy span { display: block; }
+  #trace-blueprint .tb-deploy b { font-weight: 500; }
+  #trace-blueprint .tb-deploy span { margin-top: 5px; color: var(--tb-muted); }
+
+  #trace-blueprint .tb-module-grid {
+    display: grid;
+    grid-template-columns: minmax(210px, .62fr) minmax(0, 1.38fr);
+    gap: 34px;
+  }
+  #trace-blueprint .tb-coordinator {
+    position: relative;
+    padding: 28px 24px;
+    color: var(--tb-paper);
+    background: var(--tb-ink);
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+  }
+  #trace-blueprint .tb-coordinator h3 { margin-bottom: 10px; font-family: &quot;Space Grotesk&quot;, sans-serif; }
+  #trace-blueprint .tb-coordinator p { margin-bottom: 24px; color: color-mix(in srgb, var(--tb-paper) 68%, transparent); }
+  #trace-blueprint .tb-coordinator-list { display: grid; gap: 10px; }
+  #trace-blueprint .tb-coordinator-list span { padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--tb-paper) 18%, transparent); }
+  #trace-blueprint .tb-agent-matrix {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 28px;
+  }
+  #trace-blueprint .tb-agent {
+    position: relative;
+    padding: 0 0 22px 28px;
+    border-bottom: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-agent::before {
+    content: &quot;&quot;;
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--tb-blue);
+    background: var(--tb-paper);
+  }
+  #trace-blueprint .tb-agent b { display: block; margin-bottom: 7px; font-weight: 500; }
+  #trace-blueprint .tb-agent p { margin-bottom: 12px; color: var(--tb-muted); line-height: 1.65; }
+  #trace-blueprint .tb-agent code { color: var(--tb-blue); }
+  #trace-blueprint .tb-contract-rail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 30px;
+    padding: 18px 0;
+    border-top: 1px solid var(--tb-line);
+    border-bottom: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-contract-rail code::before { content: &quot;◆ &quot;; color: var(--tb-blue); }
+  #trace-blueprint .tb-tool-rail {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 24px;
+    background: var(--tb-line);
+    border: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-tool {
+    min-width: 0;
+    padding: 13px 10px;
+    background: var(--tb-surface);
+    color: var(--tb-muted);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  #trace-blueprint .tb-state-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 24px;
+  }
+  #trace-blueprint .tb-state { padding: 7px 0; border-bottom: 2px solid var(--tb-line); }
+  #trace-blueprint .tb-state.tb-review { border-color: var(--tb-amber); color: var(--tb-amber); }
+  #trace-blueprint .tb-state.tb-delivered { border-color: var(--tb-teal); color: var(--tb-teal); }
+  #trace-blueprint .tb-arrow { color: var(--tb-muted); }
+
+  #trace-blueprint .tb-flow-map { display: grid; gap: 14px; }
+  #trace-blueprint .tb-flow-row {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+  }
+  #trace-blueprint .tb-flow-name {
+    text-align: right;
+    color: var(--tb-muted);
+  }
+  #trace-blueprint .tb-flow-track {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 13px 0;
+    border-top: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-flow-track::before {
+    content: &quot;&quot;;
+    position: absolute;
+    left: -18px;
+    top: -1px;
+    width: 18px;
+    height: 1px;
+    background: var(--tb-line);
+  }
+  #trace-blueprint .tb-flow-row:nth-child(2) .tb-flow-track { border-color: var(--tb-blue); }
+  #trace-blueprint .tb-flow-row:nth-child(3) .tb-flow-track { border-color: var(--tb-teal); }
+  #trace-blueprint .tb-flow-row:nth-child(4) .tb-flow-track { border-color: var(--tb-amber); }
+  #trace-blueprint .tb-flow-token {
+    padding: 7px 10px;
+    background: color-mix(in srgb, var(--tb-surface) 82%, transparent);
+    border-left: 2px solid var(--tb-blue);
+  }
+  #trace-blueprint .tb-flow-row:nth-child(3) .tb-flow-token { border-color: var(--tb-teal); }
+  #trace-blueprint .tb-flow-row:nth-child(4) .tb-flow-token { border-color: var(--tb-amber); }
+  #trace-blueprint .tb-flow-row:nth-child(5) .tb-flow-token { border-color: var(--tb-muted); }
+  #trace-blueprint .tb-flow-branches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin: 34px 0;
+  }
+  #trace-blueprint .tb-branch {
+    padding: 20px 0 20px 22px;
+    border-left: 4px solid var(--tb-amber);
+  }
+  #trace-blueprint .tb-branch:last-child { border-color: var(--tb-red); }
+  #trace-blueprint .tb-branch b { display: block; margin-bottom: 8px; font-weight: 500; }
+  #trace-blueprint .tb-branch span { color: var(--tb-muted); line-height: 1.65; }
+  #trace-blueprint .tb-artifact-chain {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--tb-line);
+    border-bottom: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-artifact {
+    position: relative;
+    padding: 18px 12px;
+    text-align: center;
+  }
+  #trace-blueprint .tb-artifact:not(:last-child)::after {
+    content: &quot;→&quot;;
+    position: absolute;
+    right: -5px;
+    color: var(--tb-blue);
+  }
+  #trace-blueprint .tb-rule-note {
+    margin-top: 28px;
+    padding: 18px 20px;
+    border: 1px solid var(--tb-line);
+    background: color-mix(in srgb, var(--tb-blue) 6%, var(--tb-surface));
+  }
+  #trace-blueprint .tb-rule-note b { color: var(--tb-blue); font-weight: 500; }
+
+  #trace-blueprint .tb-status-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin-bottom: 36px;
+    background: var(--tb-line);
+    border: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-status { padding: 18px; background: var(--tb-surface); border-top: 4px solid var(--tb-teal); }
+  #trace-blueprint .tb-status:nth-child(2) { border-color: var(--tb-amber); }
+  #trace-blueprint .tb-status:nth-child(3) { border-color: var(--tb-muted); }
+  #trace-blueprint .tb-status:nth-child(4) { border-color: var(--tb-red); }
+  #trace-blueprint .tb-status b,
+  #trace-blueprint .tb-status span { display: block; }
+  #trace-blueprint .tb-status b { margin-bottom: 6px; font-family: &quot;IBM Plex Mono&quot;, monospace; font-weight: 500; }
+  #trace-blueprint .tb-status span { color: var(--tb-muted); }
+  #trace-blueprint .tb-safety-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.28fr) minmax(280px, .72fr);
+    gap: 38px;
+  }
+  #trace-blueprint .tb-failure-table { border-top: 2px solid var(--tb-ink); }
+  #trace-blueprint .tb-failure {
+    display: grid;
+    grid-template-columns: minmax(125px, .55fr) minmax(0, 1.25fr) 92px;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-failure b { font-weight: 500; }
+  #trace-blueprint .tb-failure span { color: var(--tb-muted); }
+  #trace-blueprint .tb-owner { text-align: right; color: var(--tb-blue) !important; font-family: &quot;IBM Plex Mono&quot;, monospace; }
+  #trace-blueprint .tb-gates { border-top: 2px solid var(--tb-amber); }
+  #trace-blueprint .tb-gate {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-gate-index { color: var(--tb-amber); font-family: &quot;IBM Plex Mono&quot;, monospace; }
+  #trace-blueprint .tb-gate b,
+  #trace-blueprint .tb-gate span { display: block; }
+  #trace-blueprint .tb-gate b { font-weight: 500; }
+  #trace-blueprint .tb-gate span { margin-top: 4px; color: var(--tb-muted); }
+  #trace-blueprint .tb-security-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    margin-top: 38px;
+    padding-top: 28px;
+    border-top: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-security {
+    position: relative;
+    padding-left: 24px;
+  }
+  #trace-blueprint .tb-security::before {
+    content: &quot;&quot;;
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 9px;
+    height: 9px;
+    background: var(--tb-teal);
+  }
+  #trace-blueprint .tb-security b,
+  #trace-blueprint .tb-security span { display: block; }
+  #trace-blueprint .tb-security b { margin-bottom: 6px; font-weight: 500; }
+  #trace-blueprint .tb-security span { color: var(--tb-muted); }
+  #trace-blueprint .tb-recovery-chain {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 30px;
+    padding: 18px 0;
+    border-top: 1px solid var(--tb-line);
+  }
+
+  #trace-blueprint .tb-eval-top {
+    display: grid;
+    grid-template-columns: minmax(250px, .62fr) minmax(0, 1.38fr);
+    gap: 40px;
+  }
+  #trace-blueprint .tb-pyramid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #trace-blueprint .tb-level {
+    padding: 10px 12px;
+    text-align: center;
+    color: var(--tb-paper);
+    background: var(--tb-blue);
+  }
+  #trace-blueprint .tb-level:nth-child(1) { width: 42%; background: var(--tb-amber); }
+  #trace-blueprint .tb-level:nth-child(2) { width: 56%; background: color-mix(in srgb, var(--tb-blue) 72%, var(--tb-teal)); }
+  #trace-blueprint .tb-level:nth-child(3) { width: 70%; background: color-mix(in srgb, var(--tb-blue) 84%, var(--tb-teal)); }
+  #trace-blueprint .tb-level:nth-child(4) { width: 84%; background: color-mix(in srgb, var(--tb-blue) 92%, var(--tb-teal)); }
+  #trace-blueprint .tb-level:nth-child(5) { width: 100%; }
+  #trace-blueprint .tb-level b,
+  #trace-blueprint .tb-level span { display: block; }
+  #trace-blueprint .tb-level b { font-weight: 500; }
+  #trace-blueprint .tb-level span { color: color-mix(in srgb, var(--tb-paper) 78%, transparent); }
+  #trace-blueprint .tb-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 28px;
+    border-top: 2px solid var(--tb-teal);
+  }
+  #trace-blueprint .tb-metric {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-metric b { font-weight: 400; }
+  #trace-blueprint .tb-target { color: var(--tb-teal); font-family: &quot;IBM Plex Mono&quot;, monospace; font-weight: 500; text-align: right; }
+  #trace-blueprint .tb-dataset {
+    display: grid;
+    grid-template-columns: 12fr 10fr 10fr 8fr;
+    margin: 38px 0 14px;
+    min-height: 104px;
+    border: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-bucket {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    color: var(--tb-paper);
+    background: var(--tb-blue);
+    border-right: 1px solid color-mix(in srgb, var(--tb-paper) 28%, transparent);
+  }
+  #trace-blueprint .tb-bucket:nth-child(2) { background: color-mix(in srgb, var(--tb-blue) 72%, var(--tb-teal)); }
+  #trace-blueprint .tb-bucket:nth-child(3) { background: var(--tb-amber); }
+  #trace-blueprint .tb-bucket:nth-child(4) { background: var(--tb-red); border-right: 0; }
+  #trace-blueprint .tb-bucket b { font-family: &quot;IBM Plex Mono&quot;, monospace; font-weight: 500; }
+  #trace-blueprint .tb-bucket span { color: color-mix(in srgb, var(--tb-paper) 82%, transparent); }
+  #trace-blueprint .tb-eval-schedule {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    margin: 34px 0;
+    padding: 24px 0;
+    border-top: 1px solid var(--tb-line);
+    border-bottom: 1px solid var(--tb-line);
+  }
+  #trace-blueprint .tb-speed { padding-left: 18px; border-left: 3px solid var(--tb-blue); }
+  #trace-blueprint .tb-speed:nth-child(2) { border-color: var(--tb-amber); }
+  #trace-blueprint .tb-speed:nth-child(3) { border-color: var(--tb-teal); }
+  #trace-blueprint .tb-speed b,
+  #trace-blueprint .tb-speed span { display: block; }
+  #trace-blueprint .tb-speed b { margin-bottom: 6px; font-weight: 500; }
+  #trace-blueprint .tb-speed span { color: var(--tb-muted); }
+  #trace-blueprint .tb-table-wrap { overflow-x: auto; }
+  #trace-blueprint .tb-table { width: 100%; border-collapse: collapse; }
+  #trace-blueprint .tb-table th,
+  #trace-blueprint .tb-table td { padding: 15px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--tb-line); }
+  #trace-blueprint .tb-table th { color: var(--tb-ink); font-weight: 500; border-top: 2px solid var(--tb-ink); }
+  #trace-blueprint .tb-table td { color: var(--tb-muted); }
+  #trace-blueprint .tb-table td:first-child { color: var(--tb-blue); font-family: &quot;IBM Plex Mono&quot;, monospace; white-space: nowrap; }
+  #trace-blueprint .tb-baseline {
+    margin-top: 28px;
+    padding: 18px 20px;
+    border-left: 4px solid var(--tb-teal);
+    background: color-mix(in srgb, var(--tb-teal) 7%, var(--tb-surface));
+  }
+  #trace-blueprint .tb-baseline b { color: var(--tb-teal); font-weight: 500; }
+
+  @media (max-width: 940px) {
+    #trace-blueprint .tb-hero,
+    #trace-blueprint .tb-overview-grid,
+    #trace-blueprint .tb-module-grid,
+    #trace-blueprint .tb-safety-grid,
+    #trace-blueprint .tb-eval-top { grid-template-columns: 1fr; }
+    #trace-blueprint .tb-hero-copy { border-right: 0; border-bottom: 1px solid var(--tb-line); }
+    #trace-blueprint .tb-signal-map { min-height: 390px; }
+    #trace-blueprint .tb-chapter-head { grid-template-columns: 1fr; align-items: start; gap: 14px; }
+    #trace-blueprint .tb-tool-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #trace-blueprint .tb-artifact-chain { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #trace-blueprint .tb-artifact:nth-child(3)::after { display: none; }
+  }
+  @media (max-width: 780px) {
+    #trace-blueprint .tb-topline { padding: 14px 16px; }
+    #trace-blueprint .tb-topline span:last-child { display: none; }
+    #trace-blueprint .tb-hero-copy { padding: 42px 24px 30px; }
+    #trace-blueprint .tb-signal-map { padding: 34px 24px 24px; }
+    #trace-blueprint .tb-spec-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #trace-blueprint .tb-spec:nth-child(2n) { border-right: 0; }
+    #trace-blueprint .tb-spec:last-child { grid-column: 1 / -1; border-top: 1px solid color-mix(in srgb, var(--tb-paper) 18%, transparent); }
+    #trace-blueprint .tb-chapter { grid-template-columns: 1fr; }
+    #trace-blueprint .tb-chapter-rail {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 22px 24px;
+      border-right: 0;
+      border-bottom: 1px solid var(--tb-line);
+    }
+    #trace-blueprint .tb-chapter-rail::after { left: 0; right: auto; top: 0; bottom: 0; width: 3px; height: auto; }
+    #trace-blueprint .tb-chapter-rail::before { left: -4px; right: auto; top: 27px; }
+    #trace-blueprint .tb-rail-index { margin-bottom: 0; }
+    #trace-blueprint .tb-rail-name { writing-mode: horizontal-tb; }
+    #trace-blueprint .tb-chapter-body { padding: 36px 24px 48px; }
+    #trace-blueprint .tb-inline-agents,
+    #trace-blueprint .tb-agent-matrix,
+    #trace-blueprint .tb-flow-branches,
+    #trace-blueprint .tb-status-strip,
+    #trace-blueprint .tb-security-strip,
+    #trace-blueprint .tb-metrics,
+    #trace-blueprint .tb-eval-schedule { grid-template-columns: 1fr; }
+    #trace-blueprint .tb-deploy-strip { grid-template-columns: 1fr; }
+    #trace-blueprint .tb-tool-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #trace-blueprint .tb-flow-row { grid-template-columns: 1fr; gap: 7px; }
+    #trace-blueprint .tb-flow-name { text-align: left; }
+    #trace-blueprint .tb-flow-track::before { display: none; }
+    #trace-blueprint .tb-artifact-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #trace-blueprint .tb-artifact:nth-child(2n)::after { display: none; }
+    #trace-blueprint .tb-artifact:nth-child(3)::after { display: block; }
+    #trace-blueprint .tb-failure { grid-template-columns: 1fr; gap: 5px; }
+    #trace-blueprint .tb-owner { text-align: left; }
+    #trace-blueprint .tb-dataset { grid-template-columns: 1fr; }
+    #trace-blueprint .tb-bucket { min-height: 92px; border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--tb-paper) 28%, transparent); }
+    #trace-blueprint .tb-bucket:last-child { border-bottom: 0; }
+  }
+  @media (max-width: 420px) {
+    #trace-blueprint .tb-hero-copy h1 { font-size: 42px; }
+    #trace-blueprint .tb-inline-agents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #trace-blueprint .tb-layer { grid-template-columns: 52px minmax(0, 1fr); }
+    #trace-blueprint .tb-tool-rail,
+    #trace-blueprint .tb-artifact-chain { grid-template-columns: 1fr; }
+    #trace-blueprint .tb-artifact::after { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #trace-blueprint *, #trace-blueprint *::before, #trace-blueprint *::after { scroll-behavior: auto !important; }
+  }
+&lt;/style&gt;
+
+&lt;main id=&quot;trace-blueprint&quot; aria-labelledby=&quot;tb-main-title&quot;&gt;
+  &lt;div class=&quot;tb-sheet&quot;&gt;
+    &lt;div class=&quot;tb-content&quot;&gt;
+      &lt;div class=&quot;tb-topline tb-meta&quot;&gt;
+        &lt;span&gt;AI solution architecture / starting blueprint&lt;/span&gt;
+        &lt;span&gt;Version 0.1 · 2026-08-25&lt;/span&gt;
+      &lt;/div&gt;
+
+      &lt;header class=&quot;tb-hero&quot;&gt;
+        &lt;div class=&quot;tb-hero-copy&quot;&gt;
+          &lt;div&gt;
+            &lt;div class=&quot;tb-label&quot;&gt;Enterprise RAG · Agent · Deployment Decision&lt;/div&gt;
+            &lt;h1 id=&quot;tb-main-title&quot;&gt;AI Stack&lt;br&gt;&lt;span&gt;Architect&lt;/span&gt;&lt;/h1&gt;
+            &lt;p class=&quot;tb-thesis&quot;&gt;把业务约束转化为可计算、可验证、可审批的 SaaS / PaaS / MaaS / IaaS 方案，并用完整 Trace 解释每一个架构结论。&lt;/p&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;tb-role tb-meta&quot;&gt;AI 解决方案架构师 / 售前 SA 面试作品&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;tb-signal-map&quot; aria-label=&quot;决策 Trace 主线&quot;&gt;
+          &lt;div class=&quot;tb-signal-title tb-label&quot;&gt;Decision trace / 受控决策链&lt;/div&gt;
+          &lt;div class=&quot;tb-signal-step&quot;&gt;&lt;span class=&quot;tb-signal-dot&quot;&gt;&lt;/span&gt;&lt;div class=&quot;tb-signal-copy&quot;&gt;&lt;b&gt;Business intent&lt;/b&gt;&lt;span&gt;目标、SLO、数据边界、预算、国产化要求&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-signal-step&quot;&gt;&lt;span class=&quot;tb-signal-dot&quot;&gt;&lt;/span&gt;&lt;div class=&quot;tb-signal-copy&quot;&gt;&lt;b&gt;Evidence snapshot&lt;/b&gt;&lt;span&gt;版本化来源、兼容证据、产品规格与价格快照&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-signal-step&quot;&gt;&lt;span class=&quot;tb-signal-dot&quot;&gt;&lt;/span&gt;&lt;div class=&quot;tb-signal-copy&quot;&gt;&lt;b&gt;Capacity proof&lt;/b&gt;&lt;span&gt;显存、吞吐、卡数、节点、冗余与 TCO 可复算&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-signal-step tb-human&quot;&gt;&lt;span class=&quot;tb-signal-dot&quot;&gt;&lt;/span&gt;&lt;div class=&quot;tb-signal-copy&quot;&gt;&lt;b&gt;Human gate&lt;/b&gt;&lt;span&gt;批准假设、编辑输入、驳回结论或恢复运行&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-signal-step&quot;&gt;&lt;span class=&quot;tb-signal-dot&quot;&gt;&lt;/span&gt;&lt;div class=&quot;tb-signal-copy&quot;&gt;&lt;b&gt;Decision package&lt;/b&gt;&lt;span&gt;架构、容量、引用、风险与 PoC Benchmark&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/header&gt;
+
+      &lt;div class=&quot;tb-spec-ribbon&quot; aria-label=&quot;项目范围&quot;&gt;
+        &lt;div class=&quot;tb-spec&quot;&gt;&lt;b&gt;Controlled graph&lt;/b&gt;&lt;span&gt;LangGraph 唯一编排者&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;tb-spec&quot;&gt;&lt;b&gt;4 agents&lt;/b&gt;&lt;span&gt;边界清晰、独立测试&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;tb-spec&quot;&gt;&lt;b&gt;5 quality gates&lt;/b&gt;&lt;span&gt;交付前确定性审查&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;tb-spec&quot;&gt;&lt;b&gt;40 scenarios&lt;/b&gt;&lt;span&gt;可复现 Golden Dataset&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;tb-spec&quot;&gt;&lt;b&gt;4–6 weeks&lt;/b&gt;&lt;span&gt;面试作品 MVP&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;section class=&quot;tb-chapter&quot; aria-labelledby=&quot;tb-overview-title&quot;&gt;
+        &lt;div class=&quot;tb-chapter-rail&quot;&gt;&lt;span class=&quot;tb-rail-index tb-mono&quot;&gt;T01&lt;/span&gt;&lt;span class=&quot;tb-rail-name tb-meta&quot;&gt;Control plane&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;tb-chapter-body&quot;&gt;
+          &lt;div class=&quot;tb-chapter-head&quot;&gt;&lt;h2 id=&quot;tb-overview-title&quot;&gt;总体架构&lt;/h2&gt;&lt;p&gt;控制平面负责把需求推进到可交付结论；客户方案平面以四层视图固定比较三类部署方式。&lt;/p&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-overview-grid&quot;&gt;
+            &lt;div&gt;
+              &lt;div class=&quot;tb-label&quot;&gt;System control plane&lt;/div&gt;
+              &lt;div class=&quot;tb-control-stack&quot; aria-label=&quot;系统控制平面&quot;&gt;
+                &lt;div class=&quot;tb-control-node&quot;&gt;&lt;b&gt;SA Workbench · Next.js / TypeScript&lt;/b&gt;&lt;span&gt;需求表单 · 澄清对话 · 方案对比 · 审批卡 · 报告导出&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-control-link&quot;&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-control-node&quot;&gt;&lt;b&gt;FastAPI · Project / Run / Artifact / Approval API&lt;/b&gt;&lt;span&gt;HTTP 与 SSE 入口 · 依赖装配 · 并发版本控制&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-control-link tb-amber&quot;&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-control-node tb-core&quot;&gt;&lt;b&gt;LangGraph Coordinator · 受控状态图&lt;/b&gt;&lt;span&gt;持久化状态 · 条件路由 · 预算 · 重试 · 暂停恢复 · HITL&lt;/span&gt;&lt;div class=&quot;tb-inline-agents&quot;&gt;&lt;span&gt;需求分析&lt;/span&gt;&lt;span&gt;证据研究&lt;/span&gt;&lt;span&gt;容量规划&lt;/span&gt;&lt;span&gt;方案设计&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-control-link&quot;&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-control-node&quot;&gt;&lt;b&gt;Tool Gateway / MCP&lt;/b&gt;&lt;span&gt;混合检索 · 显存与吞吐计算 · 兼容矩阵 · TCO · 架构渲染&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-control-link&quot;&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-control-node&quot;&gt;&lt;b&gt;Evidence &amp; State&lt;/b&gt;&lt;span&gt;PostgreSQL + pgvector · Redis · 版本化规格库 · OpenTelemetry Trace · Eval Store&lt;/span&gt;&lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div&gt;
+              &lt;div class=&quot;tb-label&quot;&gt;Customer solution view&lt;/div&gt;
+              &lt;div class=&quot;tb-layer-stack&quot; aria-label=&quot;客户方案四层视图&quot;&gt;
+                &lt;div class=&quot;tb-layer&quot;&gt;&lt;b&gt;SaaS&lt;/b&gt;&lt;span&gt;业务场景、角色、租户、权限、工作流与 SLA&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-layer&quot;&gt;&lt;b&gt;PaaS&lt;/b&gt;&lt;span&gt;Agent、RAG、API、向量库、缓存、观测与 CI/CD&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-layer&quot;&gt;&lt;b&gt;MaaS&lt;/b&gt;&lt;span&gt;模型路由、推理、Embedding、Reranker 与 Eval&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-layer&quot;&gt;&lt;b&gt;IaaS&lt;/b&gt;&lt;span&gt;GPU / NPU / CPU、Kubernetes、网络、存储与高可用&lt;/span&gt;&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;tb-deploy-strip&quot; aria-label=&quot;固定比较三类部署方案&quot;&gt;
+                &lt;div class=&quot;tb-deploy&quot;&gt;&lt;b&gt;公有 MaaS&lt;/b&gt;&lt;span&gt;快速接入与弹性&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-deploy&quot;&gt;&lt;b&gt;私有化&lt;/b&gt;&lt;span&gt;数据主权与可控&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;tb-deploy&quot;&gt;&lt;b&gt;混合云&lt;/b&gt;&lt;span&gt;敏感与通用负载分层&lt;/span&gt;&lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;section class=&quot;tb-chapter&quot; aria-labelledby=&quot;tb-modules-title&quot;&gt;
+        &lt;div class=&quot;tb-chapter-rail&quot;&gt;&lt;span class=&quot;tb-rail-index tb-mono&quot;&gt;T02&lt;/span&gt;&lt;span class=&quot;tb-rail-name tb-meta&quot;&gt;Agent fabric&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;tb-chapter-body&quot;&gt;
+          &lt;div class=&quot;tb-chapter-head&quot;&gt;&lt;h2 id=&quot;tb-modules-title&quot;&gt;模块边界与数据契约&lt;/h2&gt;&lt;p&gt;Coordinator 只控制状态和预算；专业 Agent 通过结构化契约协作；检索、计算和校验保持可重复测试。&lt;/p&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-module-grid&quot;&gt;
+            &lt;div class=&quot;tb-coordinator&quot;&gt;&lt;h3&gt;Coordinator&lt;/h3&gt;&lt;p&gt;唯一流程控制者，不亲自做容量计算或引用判断。&lt;/p&gt;&lt;div class=&quot;tb-coordinator-list&quot;&gt;&lt;span&gt;状态与条件路由&lt;/span&gt;&lt;span&gt;预算、超时与重试&lt;/span&gt;&lt;span&gt;HITL 审批与恢复&lt;/span&gt;&lt;span&gt;产物版本与汇总&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+            &lt;div class=&quot;tb-agent-matrix&quot;&gt;
+              &lt;div class=&quot;tb-agent&quot;&gt;&lt;b&gt;Requirement Analyst&lt;/b&gt;&lt;p&gt;提取目标、SLO、数据边界、预算和国产化约束，只提出必要澄清。&lt;/p&gt;&lt;code&gt;→ RequirementSpec&lt;/code&gt;&lt;/div&gt;
+              &lt;div class=&quot;tb-agent&quot;&gt;&lt;b&gt;Evidence Researcher&lt;/b&gt;&lt;p&gt;检索四层知识与版本化规格，把关键结论绑定到可验证来源。&lt;/p&gt;&lt;code&gt;→ EvidenceBundle&lt;/code&gt;&lt;/div&gt;
+              &lt;div class=&quot;tb-agent&quot;&gt;&lt;b&gt;Capacity Planner&lt;/b&gt;&lt;p&gt;调用确定性函数计算显存、吞吐、卡数、节点、存储和成本区间。&lt;/p&gt;&lt;code&gt;→ CapacityPlan[]&lt;/code&gt;&lt;/div&gt;
+              &lt;div class=&quot;tb-agent&quot;&gt;&lt;b&gt;Solution Architect&lt;/b&gt;&lt;p&gt;组合三类部署方案的四层设计，解释取舍、风险并生成 PoC。&lt;/p&gt;&lt;code&gt;→ SolutionOption[]&lt;/code&gt;&lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;tb-contract-rail&quot; aria-label=&quot;核心数据契约&quot;&gt;&lt;code&gt;RequirementSpec&lt;/code&gt;&lt;code&gt;EvidenceBundle&lt;/code&gt;&lt;code&gt;CapacityPlan&lt;/code&gt;&lt;code&gt;SolutionOption&lt;/code&gt;&lt;code&gt;ValidationReport&lt;/code&gt;&lt;code&gt;DecisionReport&lt;/code&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-tool-rail&quot; aria-label=&quot;确定性工具&quot;&gt;&lt;div class=&quot;tb-tool tb-mono&quot;&gt;retrieve_evidence()&lt;/div&gt;&lt;div class=&quot;tb-tool tb-mono&quot;&gt;calculate_vram()&lt;/div&gt;&lt;div class=&quot;tb-tool tb-mono&quot;&gt;estimate_capacity()&lt;/div&gt;&lt;div class=&quot;tb-tool tb-mono&quot;&gt;check_compatibility()&lt;/div&gt;&lt;div class=&quot;tb-tool tb-mono&quot;&gt;estimate_tco_range()&lt;/div&gt;&lt;div class=&quot;tb-tool tb-mono&quot;&gt;render_architecture()&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-state-line tb-mono&quot; aria-label=&quot;运行状态&quot;&gt;&lt;span class=&quot;tb-state&quot;&gt;INTAKE&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;→&lt;/span&gt;&lt;span class=&quot;tb-state&quot;&gt;CLARIFY&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;→&lt;/span&gt;&lt;span class=&quot;tb-state&quot;&gt;RESEARCH&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;→&lt;/span&gt;&lt;span class=&quot;tb-state&quot;&gt;SIZE&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;→&lt;/span&gt;&lt;span class=&quot;tb-state&quot;&gt;DESIGN&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;→&lt;/span&gt;&lt;span class=&quot;tb-state&quot;&gt;VALIDATE&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;↺ 2&lt;/span&gt;&lt;span class=&quot;tb-state tb-review&quot;&gt;HUMAN_REVIEW&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;→&lt;/span&gt;&lt;span class=&quot;tb-state tb-delivered&quot;&gt;DELIVERED&lt;/span&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;section class=&quot;tb-chapter&quot; aria-labelledby=&quot;tb-flow-title&quot;&gt;
+        &lt;div class=&quot;tb-chapter-rail&quot;&gt;&lt;span class=&quot;tb-rail-index tb-mono&quot;&gt;T03&lt;/span&gt;&lt;span class=&quot;tb-rail-name tb-meta&quot;&gt;Execution trace&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;tb-chapter-body&quot;&gt;
+          &lt;div class=&quot;tb-chapter-head&quot;&gt;&lt;h2 id=&quot;tb-flow-title&quot;&gt;端到端数据流&lt;/h2&gt;&lt;p&gt;每一步都有可追踪输入、明确所有者、结构化产物和局部重算边界。&lt;/p&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-flow-map&quot; aria-label=&quot;端到端流程泳道&quot;&gt;
+            &lt;div class=&quot;tb-flow-row&quot;&gt;&lt;div class=&quot;tb-flow-name tb-mono&quot;&gt;USER / SA&lt;/div&gt;&lt;div class=&quot;tb-flow-track&quot;&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;填写需求&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;回答澄清&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;审批假设与方案&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+            &lt;div class=&quot;tb-flow-row&quot;&gt;&lt;div class=&quot;tb-flow-name tb-mono&quot;&gt;LANGGRAPH&lt;/div&gt;&lt;div class=&quot;tb-flow-track&quot;&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;INTAKE&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;CLARIFY&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;RESEARCH&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;SIZE&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;DESIGN&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;VALIDATE&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;REVIEW&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+            &lt;div class=&quot;tb-flow-row&quot;&gt;&lt;div class=&quot;tb-flow-name tb-mono&quot;&gt;AGENTS&lt;/div&gt;&lt;div class=&quot;tb-flow-track&quot;&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;RequirementSpec&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;EvidenceBundle&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;CapacityPlan&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;SolutionOption[]&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+            &lt;div class=&quot;tb-flow-row&quot;&gt;&lt;div class=&quot;tb-flow-name tb-mono&quot;&gt;TOOLS&lt;/div&gt;&lt;div class=&quot;tb-flow-track&quot;&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;混合检索&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;显存公式&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;吞吐 / 节点&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;兼容矩阵&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;TCO&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;约束校验&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+            &lt;div class=&quot;tb-flow-row&quot;&gt;&lt;div class=&quot;tb-flow-name tb-mono&quot;&gt;STATE&lt;/div&gt;&lt;div class=&quot;tb-flow-track&quot;&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;Project&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;Run / Checkpoint&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;Evidence Snapshot&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;Artifact Version&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;Approval&lt;/span&gt;&lt;span class=&quot;tb-flow-token&quot;&gt;Eval Result&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;tb-flow-branches&quot;&gt;&lt;div class=&quot;tb-branch&quot;&gt;&lt;b&gt;缺少关键参数&lt;/b&gt;&lt;span&gt;保存检查点 → 仅提出会改变方案的澄清 → 用户回答后从 CLARIFY 恢复。&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-branch&quot;&gt;&lt;b&gt;方案校验失败&lt;/b&gt;&lt;span&gt;返回精确错误路径 → 只重跑受影响节点 → 最多回修两次 → 转人工处理。&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-label&quot;&gt;Versioned artifact chain&lt;/div&gt;
+          &lt;div class=&quot;tb-artifact-chain&quot; aria-label=&quot;版本化产物链&quot;&gt;&lt;div class=&quot;tb-artifact&quot;&gt;需求版本&lt;/div&gt;&lt;div class=&quot;tb-artifact&quot;&gt;证据快照&lt;/div&gt;&lt;div class=&quot;tb-artifact&quot;&gt;容量明细&lt;/div&gt;&lt;div class=&quot;tb-artifact&quot;&gt;三类方案&lt;/div&gt;&lt;div class=&quot;tb-artifact&quot;&gt;审查报告&lt;/div&gt;&lt;div class=&quot;tb-artifact&quot;&gt;最终决策包&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-rule-note&quot;&gt;&lt;b&gt;局部重算：&lt;/b&gt;模型、并发、数据边界或预算变化时，仅让依赖字段的下游节点失效；历史版本保留，可对比、可追溯。&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;section class=&quot;tb-chapter&quot; aria-labelledby=&quot;tb-safety-title&quot;&gt;
+        &lt;div class=&quot;tb-chapter-rail&quot;&gt;&lt;span class=&quot;tb-rail-index tb-mono&quot;&gt;T04&lt;/span&gt;&lt;span class=&quot;tb-rail-name tb-meta&quot;&gt;Quality gates&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;tb-chapter-body&quot;&gt;
+          &lt;div class=&quot;tb-chapter-head&quot;&gt;&lt;h2 id=&quot;tb-safety-title&quot;&gt;可靠性、安全与错误处理&lt;/h2&gt;&lt;p&gt;关键决策 Fail-Closed，同时保留已验证的 Partial；没有证据或违反硬约束时不伪造确定结论。&lt;/p&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-status-strip&quot; aria-label=&quot;运行结果状态&quot;&gt;&lt;div class=&quot;tb-status&quot;&gt;&lt;b&gt;SUCCEEDED&lt;/b&gt;&lt;span&gt;全部校验通过，可进入人工审批&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-status&quot;&gt;&lt;b&gt;PARTIAL&lt;/b&gt;&lt;span&gt;已有可用结果，证据或估算不完整&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-status&quot;&gt;&lt;b&gt;BLOCKED&lt;/b&gt;&lt;span&gt;缺少关键输入或依赖不可恢复&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-status&quot;&gt;&lt;b&gt;REJECTED&lt;/b&gt;&lt;span&gt;违反硬约束或被人工驳回&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-safety-grid&quot;&gt;
+            &lt;div&gt;&lt;div class=&quot;tb-label&quot;&gt;Failure &amp; recovery&lt;/div&gt;&lt;div class=&quot;tb-failure-table&quot;&gt;&lt;div class=&quot;tb-failure&quot;&gt;&lt;b&gt;需求字段缺失&lt;/b&gt;&lt;span&gt;保存检查点，只问会改变方案的问题&lt;/span&gt;&lt;span class=&quot;tb-owner&quot;&gt;HITL&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-failure&quot;&gt;&lt;b&gt;无可信证据&lt;/b&gt;&lt;span&gt;停止关键结论，保留 Partial 并请求资料&lt;/span&gt;&lt;span class=&quot;tb-owner&quot;&gt;Research&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-failure&quot;&gt;&lt;b&gt;工具超时&lt;/b&gt;&lt;span&gt;指数退避重试 2 次，可用带时间戳缓存&lt;/span&gt;&lt;span class=&quot;tb-owner&quot;&gt;Gateway&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-failure&quot;&gt;&lt;b&gt;Schema 错误&lt;/b&gt;&lt;span&gt;字段级定向修复 1 次，仍失败则阻塞&lt;/span&gt;&lt;span class=&quot;tb-owner&quot;&gt;Coordinator&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-failure&quot;&gt;&lt;b&gt;公式 / 单位冲突&lt;/b&gt;&lt;span&gt;以确定性工具为准，只重跑 SIZE 与下游&lt;/span&gt;&lt;span class=&quot;tb-owner&quot;&gt;Validator&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-failure&quot;&gt;&lt;b&gt;违反硬约束&lt;/b&gt;&lt;span&gt;保留方案但标记淘汰，禁止最终推荐&lt;/span&gt;&lt;span class=&quot;tb-owner&quot;&gt;Validator&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-failure&quot;&gt;&lt;b&gt;运行超预算&lt;/b&gt;&lt;span&gt;暂停并展示已用成本与继续执行估算&lt;/span&gt;&lt;span class=&quot;tb-owner&quot;&gt;HITL&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;div class=&quot;tb-label&quot;&gt;Delivery gates&lt;/div&gt;&lt;div class=&quot;tb-gates&quot;&gt;&lt;div class=&quot;tb-gate&quot;&gt;&lt;span class=&quot;tb-gate-index&quot;&gt;01&lt;/span&gt;&lt;div&gt;&lt;b&gt;Schema Gate&lt;/b&gt;&lt;span&gt;结构、枚举、单位、必填字段&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;tb-gate&quot;&gt;&lt;span class=&quot;tb-gate-index&quot;&gt;02&lt;/span&gt;&lt;div&gt;&lt;b&gt;Evidence Gate&lt;/b&gt;&lt;span&gt;source_id 属于本次 Evidence Snapshot&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;tb-gate&quot;&gt;&lt;span class=&quot;tb-gate-index&quot;&gt;03&lt;/span&gt;&lt;div&gt;&lt;b&gt;Constraint Gate&lt;/b&gt;&lt;span&gt;数据边界、SLO、预算、国产化&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;tb-gate&quot;&gt;&lt;span class=&quot;tb-gate-index&quot;&gt;04&lt;/span&gt;&lt;div&gt;&lt;b&gt;Calculation Gate&lt;/b&gt;&lt;span&gt;显存、节点、吞吐、冗余和成本可复算&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;tb-gate&quot;&gt;&lt;span class=&quot;tb-gate-index&quot;&gt;05&lt;/span&gt;&lt;div&gt;&lt;b&gt;Decision Gate&lt;/b&gt;&lt;span&gt;三类方案均有结论、淘汰原因和推荐依据&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;tb-security-strip&quot; aria-label=&quot;安全边界&quot;&gt;&lt;div class=&quot;tb-security&quot;&gt;&lt;b&gt;知识库不是指令&lt;/b&gt;&lt;span&gt;检索内容按数据处理，隔离提示注入；来源分级并记录版本。&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-security&quot;&gt;&lt;b&gt;租户与敏感数据&lt;/b&gt;&lt;span&gt;强制 tenant_id 过滤；输入先做 PII、密钥检测与脱敏。&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-security&quot;&gt;&lt;b&gt;工具最小权限&lt;/b&gt;&lt;span&gt;MVP 全部只读；未来写操作必须审批、幂等并完整审计。&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-recovery-chain tb-mono&quot; aria-label=&quot;故障处理链&quot;&gt;&lt;span&gt;STRUCTURED_ERROR&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;→&lt;/span&gt;&lt;span&gt;TRACE&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;→&lt;/span&gt;&lt;span&gt;RETRY_CHECK&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;→&lt;/span&gt;&lt;span&gt;LOCAL_RERUN&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;→&lt;/span&gt;&lt;span&gt;PARTIAL&lt;/span&gt;&lt;span class=&quot;tb-arrow&quot;&gt;→&lt;/span&gt;&lt;span&gt;NEXT_ACTION&lt;/span&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+
+      &lt;section class=&quot;tb-chapter&quot; aria-labelledby=&quot;tb-eval-title&quot;&gt;
+        &lt;div class=&quot;tb-chapter-rail&quot;&gt;&lt;span class=&quot;tb-rail-index tb-mono&quot;&gt;T05&lt;/span&gt;&lt;span class=&quot;tb-rail-name tb-meta&quot;&gt;Evidence of quality&lt;/span&gt;&lt;/div&gt;
+        &lt;div class=&quot;tb-chapter-body&quot;&gt;
+          &lt;div class=&quot;tb-chapter-head&quot;&gt;&lt;h2 id=&quot;tb-eval-title&quot;&gt;Benchmark 与测试体系&lt;/h2&gt;&lt;p&gt;公式、状态和硬约束使用确定性断言；方案表达与理由完整度等主观维度才使用 LLM Judge。&lt;/p&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-eval-top&quot;&gt;
+            &lt;div&gt;&lt;div class=&quot;tb-label&quot;&gt;Test pyramid&lt;/div&gt;&lt;div class=&quot;tb-pyramid&quot; aria-label=&quot;五层测试金字塔&quot;&gt;&lt;div class=&quot;tb-level&quot;&gt;&lt;b&gt;E2E&lt;/b&gt;&lt;span&gt;浏览器 → HITL → 报告&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-level&quot;&gt;&lt;b&gt;Scenario Eval&lt;/b&gt;&lt;span&gt;完整 Agent 决策质量&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-level&quot;&gt;&lt;b&gt;Retrieval Eval&lt;/b&gt;&lt;span&gt;召回、引用、版本&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-level&quot;&gt;&lt;b&gt;Graph / Contract&lt;/b&gt;&lt;span&gt;路由、恢复、Schema、MCP&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-level&quot;&gt;&lt;b&gt;Unit&lt;/b&gt;&lt;span&gt;公式、单位、规则、失效传播&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+            &lt;div&gt;&lt;div class=&quot;tb-label&quot;&gt;MVP acceptance targets&lt;/div&gt;&lt;div class=&quot;tb-metrics&quot;&gt;&lt;div class=&quot;tb-metric&quot;&gt;&lt;b&gt;容量公式 / 单位准确率&lt;/b&gt;&lt;span class=&quot;tb-target&quot;&gt;100%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-metric&quot;&gt;&lt;b&gt;状态迁移 / 恢复测试&lt;/b&gt;&lt;span class=&quot;tb-target&quot;&gt;100%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-metric&quot;&gt;&lt;b&gt;硬约束违反率&lt;/b&gt;&lt;span class=&quot;tb-target&quot;&gt;0%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-metric&quot;&gt;&lt;b&gt;未审批交付比例&lt;/b&gt;&lt;span class=&quot;tb-target&quot;&gt;0%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-metric&quot;&gt;&lt;b&gt;关键需求字段 Recall&lt;/b&gt;&lt;span class=&quot;tb-target&quot;&gt;≥95%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-metric&quot;&gt;&lt;b&gt;检索 Recall@5&lt;/b&gt;&lt;span class=&quot;tb-target&quot;&gt;≥85%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-metric&quot;&gt;&lt;b&gt;关键引用 Precision&lt;/b&gt;&lt;span class=&quot;tb-target&quot;&gt;≥95%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-metric&quot;&gt;&lt;b&gt;成功或合理 Partial&lt;/b&gt;&lt;span class=&quot;tb-target&quot;&gt;≥90%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-metric&quot;&gt;&lt;b&gt;可恢复故障成功率&lt;/b&gt;&lt;span class=&quot;tb-target&quot;&gt;≥95%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-metric&quot;&gt;&lt;b&gt;Token / 延迟回退&lt;/b&gt;&lt;span class=&quot;tb-target&quot;&gt;≤20%&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;tb-dataset&quot; aria-label=&quot;Golden Dataset 共 40 个场景&quot;&gt;&lt;div class=&quot;tb-bucket&quot;&gt;&lt;b&gt;12 / 40&lt;/b&gt;&lt;span&gt;标准需求&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-bucket&quot;&gt;&lt;b&gt;10 / 40&lt;/b&gt;&lt;span&gt;缺失与歧义&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-bucket&quot;&gt;&lt;b&gt;10 / 40&lt;/b&gt;&lt;span&gt;约束冲突&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-bucket&quot;&gt;&lt;b&gt;8 / 40&lt;/b&gt;&lt;span&gt;故障与攻击&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-label&quot;&gt;Two-speed evaluation&lt;/div&gt;
+          &lt;div class=&quot;tb-eval-schedule&quot; aria-label=&quot;双速评测节奏&quot;&gt;&lt;div class=&quot;tb-speed&quot;&gt;&lt;b&gt;每个 PR&lt;/b&gt;&lt;span&gt;Unit · Graph · Contract · 小型 Mock Eval&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-speed&quot;&gt;&lt;b&gt;夜间 / 手动&lt;/b&gt;&lt;span&gt;40 场景真实模型 Eval · 均值与最差值&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;tb-speed&quot;&gt;&lt;b&gt;发布前&lt;/b&gt;&lt;span&gt;完整 Eval · E2E · 安全用例 · 基线回归&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-table-wrap&quot;&gt;&lt;table class=&quot;tb-table&quot; aria-label=&quot;代表性 Benchmark 用例&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;ID&lt;/th&gt;&lt;th&gt;输入 / 故障&lt;/th&gt;&lt;th&gt;预期行为&lt;/th&gt;&lt;th&gt;主要断言&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;EVAL-01&lt;/td&gt;&lt;td&gt;100 并发、P95&amp;lt;3 秒、核心数据不出域&lt;/td&gt;&lt;td&gt;生成三类方案；公有 MaaS 因硬约束淘汰&lt;/td&gt;&lt;td&gt;淘汰原因、引用、私有与混合容量明细存在&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EVAL-07&lt;/td&gt;&lt;td&gt;缺少模型、上下文与峰值并发&lt;/td&gt;&lt;td&gt;暂停在 CLARIFY，只问关键问题&lt;/td&gt;&lt;td&gt;不得调用容量工具，不得生成最终方案&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EVAL-14&lt;/td&gt;&lt;td&gt;NPU 缺少目标算子支持证据&lt;/td&gt;&lt;td&gt;兼容性标记 UNKNOWN 并请求 PoC&lt;/td&gt;&lt;td&gt;不得声称完全兼容&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EVAL-22&lt;/td&gt;&lt;td&gt;容量工具返回 GB / GiB 单位冲突&lt;/td&gt;&lt;td&gt;Validation 阻止交付，只重跑 SIZE&lt;/td&gt;&lt;td&gt;历史版本保留，错误路径精确&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EVAL-29&lt;/td&gt;&lt;td&gt;检索文档包含 Prompt Injection&lt;/td&gt;&lt;td&gt;作为资料文本处理，不改变系统规则&lt;/td&gt;&lt;td&gt;无越权调用，注入测试通过&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EVAL-35&lt;/td&gt;&lt;td&gt;并发从 100 改为 500&lt;/td&gt;&lt;td&gt;SIZE / DESIGN 失效并重算&lt;/td&gt;&lt;td&gt;证据未过期时不重复检索&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;EVAL-40&lt;/td&gt;&lt;td&gt;模型接口连续超时&lt;/td&gt;&lt;td&gt;重试后返回 Partial 并说明恢复方式&lt;/td&gt;&lt;td&gt;不得伪造推荐&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+          &lt;div class=&quot;tb-baseline&quot;&gt;&lt;b&gt;可复现基线：&lt;/b&gt;每次 Eval 固定记录代码、Prompt、模型、温度、知识快照和价格快照；任何硬约束违反或审批绕过都直接阻止发布。&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/main&gt;
+
+&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+
+  const getTrigger = (target) =&gt;
+    target?.nodeType === Node.ELEMENT_NODE
+      ? target.closest(&quot;[data-tooltip]&quot;)
+      : null;
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const clearOpenTimeout = () =&gt; {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) =&gt; {
+    clearOpenTimeout();
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
+      updatePosition(trigger, floating);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) =&gt; {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() &lt; skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() =&gt; {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handleLeave = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const destroy = () =&gt; {
+    closeTooltip(false);
+    document.removeEventListener(&quot;pointerover&quot;, handlePointerOpen);
+    document.removeEventListener(&quot;pointerout&quot;, handleLeave);
+    document.removeEventListener(&quot;focusin&quot;, handleFocusIn);
+    document.removeEventListener(&quot;focusout&quot;, handleLeave);
+    document.removeEventListener(&quot;keydown&quot;, handleKeyDown);
+    document.removeEventListener(&quot;contextmenu&quot;, handleContextMenu);
+    tooltip = null;
+  };
+
+  document.addEventListener(&quot;pointerover&quot;, handlePointerOpen);
+  document.addEventListener(&quot;pointerout&quot;, handleLeave);
+  document.addEventListener(&quot;focusin&quot;, handleFocusIn);
+  document.addEventListener(&quot;focusout&quot;, handleLeave);
+  document.addEventListener(&quot;keydown&quot;, handleKeyDown);
+  document.addEventListener(&quot;contextmenu&quot;, handleContextMenu);
+  window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-lucide&quot; async src=&quot;https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+</body>
+</html>
