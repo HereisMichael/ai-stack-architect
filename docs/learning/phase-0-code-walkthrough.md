@@ -252,3 +252,86 @@ Fake 不是在模拟 SQLAlchemy 的内部调用，而是在实现与生产适配
 2. 启动 Run 时两个 Repository 为什么必须共享同一个请求 Session？
 3. 为什么其他租户访问资源时返回 404，而不是告诉对方“无权限访问这个已存在资源”？
 4. `live=200` 但 `ready=503` 对 Kubernetes 或其他调度平台分别意味着什么？
+
+## 检查点 4：Next.js Trace Blueprint Workbench
+
+### 这个模块解决什么问题
+
+Workbench 把阶段 0 的后端闭环变成面试时可以直接演示的浏览器流程：用户先看到 PostgreSQL 与 Redis 就绪状态，再填写租户和项目名称，一次操作创建项目并启动空 Run，最后看到项目标识、运行标识、版本和 `INTAKE` 状态。
+
+界面沿用已经确认的 Trace Blueprint 方向：深海蓝底、青色轨迹、琥珀色关键动作，以及贯穿 SaaS、PaaS、MaaS、IaaS 的四层 trace 线路。视觉元素不是装饰；四层线路提前建立本项目后续所有架构决策的阅读框架。
+
+### 模块怎样连接
+
+```text
+Next.js page（服务端外壳）
+        |
+        v
+Providers（每个浏览器会话一个 QueryClient）
+        |
+        v
+Workbench（表单、健康查询、创建/运行 mutation）
+        |
+        v
+PhaseZeroApi 接口
+        |
+        v
+ApiClient（fetch、HTTP 错误翻译、X-Tenant-ID）
+        |
+        v
+FastAPI /api
+```
+
+`PhaseZeroApi` 是前端内部的能力边界。生产使用真正的 `ApiClient`，组件测试传入 Fake API；组件因此不依赖 `fetch` 的实现细节，API 客户端测试则专门检查 URL、请求头、请求体和错误解析。
+
+### TDD 过程
+
+测试先定义两组行为：
+
+1. API 客户端必须携带租户请求头，创建项目后能启动 Run，并把后端错误详情转成可读异常；
+2. Workbench 必须完成“健康检查 → 创建项目 → 启动 Run → 显示 `INTAKE`”，失败时给出可恢复提示。
+
+第一轮有效 Red 是：
+
+```text
+Failed to resolve import "./api"
+Failed to resolve import "./workbench"
+```
+
+最小实现完成后，测试还帮助发现两个测试质量问题：`INTAKE` 在界面有多处合理文本，断言需要使用 `role=status` 的可访问语义；Vitest 每例后需要显式清理 DOM。修正测试隔离和状态语义后得到：
+
+```text
+2 test files passed
+4 tests passed
+```
+
+### 使用到的编程技巧
+
+1. **接口隔离**：组件依赖 `PhaseZeroApi`，而不是具体 `ApiClient`，让测试替身和未来 API 版本更容易接入。
+2. **泛型请求函数**：`request<T>()` 集中处理状态码、JSON 解析和错误详情，公开方法只描述业务 URL 与输入。
+3. **末尾斜杠规范化**：构造客户端时去掉 base URL 的最后一个 `/`，避免拼接出双斜杠地址。
+4. **依赖型异步顺序**：创建 Run 必须使用刚创建项目的 ID，因此两个请求串行；健康检查独立交给 TanStack Query 缓存和定时刷新。
+5. **Mutation 状态机**：`isPending` 禁止重复提交，`data` 驱动成功视图，`error` 驱动恢复提示，不额外维护可推导的布尔状态。
+6. **QueryClient 会话隔离**：`Providers` 用惰性 `useState` 创建 QueryClient，既避免每次渲染重建，也避免多个用户请求共享模块级可变缓存。
+7. **Server/Client 边界**：`layout.tsx` 与 `page.tsx` 保持服务端组件；只有需要 Context、状态和事件的 Providers/Workbench 标注 `use client`。
+8. **可访问语义**：表单使用真实 label，运行状态使用 `role=status` 和可读名称，键盘焦点清晰，错误消息使用 `role=alert`。
+9. **响应式 CSS Grid**：桌面是输入与追踪双栏；980px 以下改为纵向；620px 以下表单与运行明细进一步单列化。
+10. **减少动态视觉负担**：唯一的动作反馈集中在主按钮与 trace 点亮，同时尊重 `prefers-reduced-motion`。
+11. **Standalone 输出**：Next.js 启用 `output: "standalone"`，构建时生成最小 Node 运行文件，供后续多阶段 Dockerfile 使用。
+
+### 设计审查如何影响实现
+
+真实浏览器在 1280×720 和 390×844 两个视口完成检查。第一版桌面标题被压成五行，主要按钮落到首屏以下；根据视觉审查把左栏比例从 0.82 调整到 0.9，降低标题最大字号并减少横向内边距。调整后标题为三行、按钮回到首屏，两个视口都没有横向溢出，移动端表单为单列。
+
+这体现了一个重要前端技巧：组件测试验证行为，类型检查验证契约，生产构建验证框架集成，浏览器截图验证真实布局；它们互补，不能互相替代。
+
+### 面试表达
+
+> 我把前端分成类型化 API 客户端和可注入 API 接口的 Workbench。TanStack Query 管理健康查询与创建流程状态，组件只渲染可推导状态。Next.js 保留最小客户端边界，QueryClient 按浏览器会话创建。设计上使用 Trace Blueprint 把 SaaS/PaaS/MaaS/IaaS 四层变成运行轨迹，而不是普通仪表盘卡片。我用 Vitest/Testing Library 验证用户行为，再用类型检查、生产构建和桌面/移动浏览器审查覆盖不同失败面。
+
+### 理解检查
+
+1. 为什么 `PhaseZeroApi` 能让 Workbench 测试比直接 mock `global.fetch` 更稳定？
+2. 为什么 QueryClient 不应该直接作为模块级单例在服务端和客户端共享？
+3. 创建项目和启动 Run 为什么不能用 `Promise.all()` 并行？
+4. 组件测试、TypeScript、生产构建和截图审查分别能发现什么类型的问题？
