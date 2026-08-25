@@ -22,6 +22,7 @@
 - Logs and traces must not include raw secrets, credentials, or sensitive user content.
 - The web client never connects directly to PostgreSQL or Redis; it uses FastAPI only.
 - All code changes follow red-green-refactor and end with a focused commit.
+- Keep `docs/learning/phase-0-code-walkthrough.md` current with Red/Green evidence, code paths, design reasoning, and interview-ready summaries.
 
 ## Phase 0 File Map
 
@@ -71,6 +72,7 @@
 │   ├── integration/test_migrations.py
 │   └── smoke/test_compose_contract.py
 ├── .github/workflows/ci.yml
+├── docs/learning/phase-0-code-walkthrough.md
 └── README.md
 ```
 
@@ -90,6 +92,7 @@
 - Create: `packages/domain/src/ai_stack_domain/__init__.py`
 - Test: `tests/unit/domain/test_models.py`
 - Generate: `uv.lock`
+- Create: `docs/learning/phase-0-code-walkthrough.md`
 
 **Interfaces:**
 - Consumes: no application code; only Python 3.12 and uv.
@@ -122,7 +125,7 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["apps/api", "packages/domain", "packages/persistence"]
+members = ["packages/domain"]
 
 [dependency-groups]
 dev = [
@@ -169,7 +172,7 @@ build-backend = "hatchling.build"
 packages = ["src/ai_stack_domain"]
 ```
 
-Run `uv lock` and commit the generated exact lock file. Do not hand-edit `uv.lock`.
+Run `uv lock`, then `uv sync --all-packages --dev`, and commit the generated exact lock file. Do not hand-edit `uv.lock`.
 
 - [ ] **Step 3: Write failing domain tests**
 
@@ -232,7 +235,7 @@ def test_new_run_starts_in_intake_at_version_one() -> None:
 Run:
 
 ```bash
-uv run --package ai-stack-domain pytest tests/unit/domain/test_models.py -v
+uv run pytest tests/unit/domain/test_models.py -v
 ```
 
 Expected: FAIL during import because `ai_stack_domain` has not been implemented.
@@ -368,7 +371,7 @@ Export all public names from `ai_stack_domain/__init__.py`.
 Run:
 
 ```bash
-uv run --package ai-stack-domain pytest tests/unit/domain/test_models.py -v
+uv run pytest tests/unit/domain/test_models.py -v
 ```
 
 Expected: `4 passed`.
@@ -431,7 +434,7 @@ build-backend = "hatchling.build"
 packages = ["src/ai_stack_persistence"]
 ```
 
-Run `uv lock` and commit the updated lock file with this task.
+Add `packages/persistence` to the root `[tool.uv.workspace].members`, run `uv lock`, and commit the updated lock file with this task.
 
 - [ ] **Step 2: Create the isolated PostgreSQL fixture**
 
@@ -746,7 +749,7 @@ build-backend = "hatchling.build"
 packages = ["src/ai_stack_api"]
 ```
 
-Run `uv lock` after creating the package.
+Add `apps/api` to the root `[tool.uv.workspace].members`, then run `uv lock` after creating the package.
 
 - [ ] **Step 2: Write failing API route tests with fakes**
 
