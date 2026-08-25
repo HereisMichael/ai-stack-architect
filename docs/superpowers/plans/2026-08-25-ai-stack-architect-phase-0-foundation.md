@@ -1,52 +1,52 @@
-# AI Stack Architect Phase 0 Foundation Implementation Plan
+# AI Stack Architect 阶段 0 工程基础实施计划
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **供执行 Agent 使用：** 必须使用 `superpowers:subagent-driven-development`（推荐）或 `superpowers:executing-plans`，逐任务执行本计划。使用复选框（`- [ ]`）跟踪步骤状态。
 
-**Goal:** Build a runnable monorepo foundation where a user can create a project, start an empty `INTAKE` run, inspect its status, and verify API, PostgreSQL, Redis, web, migration, Compose, and CI health.
+**目标：** 建立可运行的 Monorepo 基础，使用户能够创建项目、启动状态为 `INTAKE` 的空运行、查看运行状态，并验证 API、PostgreSQL、Redis、Web、数据库迁移、Compose 和 CI 的健康状态。
 
-**Architecture:** The current directory becomes the repository root. Python packages use a `uv` workspace and `src/` layouts; FastAPI exposes HTTP endpoints and depends on domain repository ports implemented with async SQLAlchemy. Next.js provides the smallest SA Workbench vertical slice through a typed API client and TanStack Query. PostgreSQL is the system of record, while Redis is used only for readiness in Phase 0 and never stores domain facts.
+**架构：** 当前目录作为仓库根目录。Python 包采用 `uv` 工作区和 `src/` 布局；FastAPI 暴露 HTTP 接口，并依赖由异步 SQLAlchemy 实现的领域 Repository 端口。Next.js 通过类型化 API 客户端和 TanStack Query 提供最小的 SA Workbench 垂直切片。PostgreSQL 是事实数据源；阶段 0 中 Redis 仅用于就绪检查，不存储领域事实。
 
-**Tech Stack:** Python 3.12, uv, FastAPI, Pydantic v2, SQLAlchemy async, Alembic, asyncpg, redis-py, PostgreSQL/pgvector, Redis, Next.js, React, TypeScript, pnpm, TanStack Query, pytest, pytest-asyncio, Testcontainers, Vitest, Testing Library, Docker Compose, GitHub Actions.
+**技术栈：** Python 3.12、uv、FastAPI、Pydantic v2、异步 SQLAlchemy、Alembic、asyncpg、redis-py、PostgreSQL/pgvector、Redis、Next.js、React、TypeScript、pnpm、TanStack Query、pytest、pytest-asyncio、Testcontainers、Vitest、Testing Library、Docker Compose、GitHub Actions。
 
-**Spec:** `docs/superpowers/specs/2026-08-25-ai-stack-architect-design.md`
+**规格：** `docs/superpowers/specs/2026-08-25-ai-stack-architect-design.md`
 
-## Global Constraints
+## 全局约束
 
-- Use Python `3.12`; all Python packages use `src/` layout.
-- Resolve dependencies once during repository initialization, commit `uv.lock` and `pnpm-lock.yaml`, and reject unbounded dependency declarations.
-- PostgreSQL is the source of truth; Redis may hold only short-lived cache, event, and lock state.
-- Domain objects cross module boundaries as typed Pydantic models; unrestricted dictionaries are not accepted.
-- Phase 0 starts an empty run in `INTAKE`; LangGraph orchestration begins in Phase 1 and is not added here.
-- Every modifying API is tenant-scoped and versioned; responses expose an integer `version` for later optimistic locking.
-- MVP tools and integrations are read-only; Phase 0 must not create or modify external cloud resources.
-- Logs and traces must not include raw secrets, credentials, or sensitive user content.
-- The web client never connects directly to PostgreSQL or Redis; it uses FastAPI only.
-- All code changes follow red-green-refactor and end with a focused commit.
-- Keep `docs/learning/phase-0-code-walkthrough.md` current with Red/Green evidence, code paths, design reasoning, and interview-ready summaries.
+- 使用 Python `3.12`；所有 Python 包采用 `src/` 布局。
+- 在仓库初始化阶段统一解析依赖，提交 `uv.lock` 和 `pnpm-lock.yaml`，禁止无上限的依赖声明。
+- PostgreSQL 是事实数据源；Redis 只能保存短生命周期的缓存、事件和锁状态。
+- 领域对象以类型化 Pydantic 模型跨模块传递，不接受无约束字典。
+- 阶段 0 只启动状态为 `INTAKE` 的空运行；LangGraph 编排从阶段 1 开始，本阶段不引入。
+- 所有修改型 API 都必须包含租户作用域和版本；响应暴露整数 `version`，为后续乐观锁做准备。
+- MVP 工具和集成保持只读；阶段 0 不得创建或修改外部云资源。
+- 日志和 Trace 不得包含原始密钥、凭据或敏感用户内容。
+- Web 客户端不得直接连接 PostgreSQL 或 Redis，只能调用 FastAPI。
+- 所有代码变更遵循 Red-Green-Refactor，并以聚焦的提交结束。
+- 持续更新 `docs/learning/phase-0-code-walkthrough.md`，记录 Red/Green 证据、代码路径、设计推理和面试表达。
 
-## Phase 0 File Map
+## 阶段 0 文件结构
 
 ```text
 .
-├── .env.example                         # Non-secret local configuration contract
+├── .env.example                         # 非敏感本地配置契约
 ├── .gitignore
-├── .python-version                      # Python 3.12 pin
-├── package.json                         # Root pnpm commands
+├── .python-version                      # 固定 Python 3.12
+├── package.json                         # 根目录 pnpm 命令
 ├── pnpm-workspace.yaml
 ├── pyproject.toml                       # uv workspace and Python test configuration
-├── compose.yaml                         # PostgreSQL, Redis, API, and web
+├── compose.yaml                         # PostgreSQL、Redis、API 和 Web
 ├── apps/
 │   ├── api/
 │   │   ├── Dockerfile
 │   │   ├── pyproject.toml
 │   │   └── src/ai_stack_api/
-│   │       ├── config.py                # Environment settings
-│   │       ├── dependencies.py          # Repository and health dependencies
-│   │       ├── main.py                  # FastAPI app factory and lifespan
+│   │       ├── config.py                # 环境配置
+│   │       ├── dependencies.py          # Repository 与健康检查依赖
+│   │       ├── main.py                  # FastAPI 应用工厂与生命周期
 │   │       └── routes/
-│   │           ├── health.py            # Liveness and readiness
-│   │           ├── projects.py          # Create/read project
-│   │           └── runs.py              # Start/read empty run
+│   │           ├── health.py            # 存活与就绪检查
+│   │           ├── projects.py          # 创建/读取项目
+│   │           └── runs.py              # 启动/读取空 Run
 │   └── web/
 │       ├── Dockerfile
 │       ├── package.json
@@ -63,7 +63,7 @@
 │       ├── alembic.ini
 │       ├── migrations/{env.py,versions/0001_phase0.py}
 │       └── src/ai_stack_persistence/{database.py,models.py,repositories.py,health.py,__init__.py}
-├── scripts/smoke.py                     # Clean-environment vertical-slice verification
+├── scripts/smoke.py                     # 干净环境垂直切片验证
 ├── tests/
 │   ├── unit/domain/test_models.py
 │   ├── unit/api/test_routes.py
@@ -78,41 +78,41 @@
 
 ---
 
-### Task 1: Repository Foundation and Domain Contracts
+### 任务 1：仓库基础与领域契约
 
-**Files:**
-- Create: `.gitignore`
-- Create: `.python-version`
-- Create: `.env.example`
-- Create: `pyproject.toml`
-- Create: `packages/domain/pyproject.toml`
-- Create: `packages/domain/src/ai_stack_domain/project.py`
-- Create: `packages/domain/src/ai_stack_domain/run.py`
-- Create: `packages/domain/src/ai_stack_domain/ports.py`
-- Create: `packages/domain/src/ai_stack_domain/__init__.py`
-- Test: `tests/unit/domain/test_models.py`
-- Generate: `uv.lock`
-- Create: `docs/learning/phase-0-code-walkthrough.md`
+**文件：**
+- 新建：`.gitignore`
+- 新建：`.python-version`
+- 新建：`.env.example`
+- 新建：`pyproject.toml`
+- 新建：`packages/domain/pyproject.toml`
+- 新建：`packages/domain/src/ai_stack_domain/project.py`
+- 新建：`packages/domain/src/ai_stack_domain/run.py`
+- 新建：`packages/domain/src/ai_stack_domain/ports.py`
+- 新建：`packages/domain/src/ai_stack_domain/__init__.py`
+- 测试：`tests/unit/domain/test_models.py`
+- 生成：`uv.lock`
+- 新建：`docs/learning/phase-0-code-walkthrough.md`
 
-**Interfaces:**
-- Consumes: no application code; only Python 3.12 and uv.
-- Produces: `ProjectCreate`, `Project`, `new_project()`, `RunStatus`, `AgentRun`, `new_run()`, `ProjectRepository`, and `RunRepository`.
+**接口：**
+- 输入依赖：不依赖应用代码，只依赖 Python 3.12 和 uv。
+- 输出能力：`ProjectCreate`、`Project`、`new_project()`、`RunStatus`、`AgentRun`、`new_run()`、`ProjectRepository` 和 `RunRepository`。
 
-- [ ] **Step 1: Initialize version control and the Python workspace**
+- [ ] **步骤 1：初始化版本控制和 Python 工作区**
 
-Run:
+运行：
 
 ```bash
 git init -b main
 ```
 
-Create `.python-version`:
+创建 `.python-version`：
 
 ```text
 3.12
 ```
 
-Create root `pyproject.toml`:
+创建根目录 `pyproject.toml`：
 
 ```toml
 [project]
@@ -145,7 +145,7 @@ markers = [
 ]
 ```
 
-Create `.gitignore` with `.env`, `.venv/`, `__pycache__/`, `.pytest_cache/`, `.next/`, `node_modules/`, `coverage/`, `dist/`, and local database artifacts. Create `.env.example` with only non-secret placeholders:
+创建 `.gitignore`，忽略 `.env`、`.venv/`、`__pycache__/`、`.pytest_cache/`、`.next/`、`node_modules/`、`coverage/`、`dist/` 和本地数据库产物。创建 `.env.example`，其中只允许出现非敏感占位配置：
 
 ```dotenv
 DATABASE_URL=postgresql+asyncpg://architect:architect@postgres:5432/architect
@@ -153,9 +153,9 @@ REDIS_URL=redis://redis:6379/0
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 ```
 
-- [ ] **Step 2: Create the domain package metadata**
+- [ ] **步骤 2：创建领域包元数据**
 
-Create `packages/domain/pyproject.toml`:
+创建 `packages/domain/pyproject.toml`：
 
 ```toml
 [project]
@@ -172,11 +172,11 @@ build-backend = "hatchling.build"
 packages = ["src/ai_stack_domain"]
 ```
 
-Run `uv lock`, then `uv sync --all-packages --dev`, and commit the generated exact lock file. Do not hand-edit `uv.lock`.
+运行 `uv lock`，再运行 `uv sync --all-packages --dev`，并提交生成的精确锁文件。不得手动修改 `uv.lock`。
 
-- [ ] **Step 3: Write failing domain tests**
+- [ ] **步骤 3：编写失败的领域测试**
 
-Create `tests/unit/domain/test_models.py`:
+创建 `tests/unit/domain/test_models.py`：
 
 ```python
 from datetime import UTC, datetime
@@ -230,19 +230,19 @@ def test_new_run_starts_in_intake_at_version_one() -> None:
     assert run.updated_at == FIXED_NOW
 ```
 
-- [ ] **Step 4: Run the tests and confirm the red state**
+- [ ] **步骤 4：运行测试并确认 Red 状态**
 
-Run:
+运行：
 
 ```bash
 uv run pytest tests/unit/domain/test_models.py -v
 ```
 
-Expected: FAIL during import because `ai_stack_domain` has not been implemented.
+预期：导入阶段失败，因为 `ai_stack_domain` 尚未实现。
 
-- [ ] **Step 5: Implement project and run contracts**
+- [ ] **步骤 5：实现 Project 与 Run 契约**
 
-Create `project.py`:
+创建 `project.py`：
 
 ```python
 from datetime import UTC, datetime
@@ -284,7 +284,7 @@ def new_project(command: ProjectCreate, *, now: datetime | None = None) -> Proje
     )
 ```
 
-Create `run.py`:
+创建 `run.py`：
 
 ```python
 from datetime import UTC, datetime
@@ -338,7 +338,7 @@ def new_run(
     )
 ```
 
-Create `ports.py`:
+创建 `ports.py`：
 
 ```python
 from typing import Protocol
@@ -364,19 +364,19 @@ class RunRepository(Protocol):
         raise NotImplementedError
 ```
 
-Export all public names from `ai_stack_domain/__init__.py`.
+从 `ai_stack_domain/__init__.py` 导出所有公共名称。
 
-- [ ] **Step 6: Run domain tests and verify green**
+- [ ] **步骤 6：运行领域测试并确认 Green 状态**
 
-Run:
+运行：
 
 ```bash
 uv run pytest tests/unit/domain/test_models.py -v
 ```
 
-Expected: `4 passed`.
+预期：`4 passed`。
 
-- [ ] **Step 7: Commit the domain foundation**
+- [ ] **步骤 7：提交领域基础**
 
 ```bash
 git add .gitignore .python-version .env.example pyproject.toml uv.lock packages/domain tests/unit/domain
@@ -385,30 +385,30 @@ git commit -m "feat: add phase zero domain contracts"
 
 ---
 
-### Task 2: PostgreSQL Persistence, Migration, and Redis Health
+### 任务 2：PostgreSQL 持久化、数据库迁移与 Redis 健康检查
 
-**Files:**
-- Create: `packages/persistence/pyproject.toml`
-- Create: `packages/persistence/alembic.ini`
-- Create: `packages/persistence/migrations/env.py`
-- Create: `packages/persistence/migrations/versions/0001_phase0.py`
-- Create: `packages/persistence/src/ai_stack_persistence/database.py`
-- Create: `packages/persistence/src/ai_stack_persistence/models.py`
-- Create: `packages/persistence/src/ai_stack_persistence/repositories.py`
-- Create: `packages/persistence/src/ai_stack_persistence/health.py`
-- Create: `packages/persistence/src/ai_stack_persistence/__init__.py`
-- Test support: `tests/integration/conftest.py`
-- Test: `tests/integration/test_repositories.py`
-- Test: `tests/integration/test_migrations.py`
-- Modify: `uv.lock`
+**文件：**
+- 新建：`packages/persistence/pyproject.toml`
+- 新建：`packages/persistence/alembic.ini`
+- 新建：`packages/persistence/migrations/env.py`
+- 新建：`packages/persistence/migrations/versions/0001_phase0.py`
+- 新建：`packages/persistence/src/ai_stack_persistence/database.py`
+- 新建：`packages/persistence/src/ai_stack_persistence/models.py`
+- 新建：`packages/persistence/src/ai_stack_persistence/repositories.py`
+- 新建：`packages/persistence/src/ai_stack_persistence/health.py`
+- 新建：`packages/persistence/src/ai_stack_persistence/__init__.py`
+- 测试支持：`tests/integration/conftest.py`
+- 测试：`tests/integration/test_repositories.py`
+- 测试：`tests/integration/test_migrations.py`
+- 修改：`uv.lock`
 
-**Interfaces:**
-- Consumes: `Project`, `AgentRun`, `ProjectRepository`, and `RunRepository` from Task 1.
-- Produces: `Database`, `ProjectRow`, `AgentRunRow`, `SqlAlchemyProjectRepository`, `SqlAlchemyRunRepository`, and `InfrastructureHealth.check()`.
+**接口：**
+- 输入依赖：任务 1 提供的 `Project`、`AgentRun`、`ProjectRepository` 和 `RunRepository`。
+- 输出能力：`Database`、`ProjectRow`、`AgentRunRow`、`SqlAlchemyProjectRepository`、`SqlAlchemyRunRepository` 和 `InfrastructureHealth.check()`。
 
-- [ ] **Step 1: Add the persistence package and locked dependencies**
+- [ ] **步骤 1：添加持久化包和锁定依赖**
 
-Create `packages/persistence/pyproject.toml`:
+创建 `packages/persistence/pyproject.toml`：
 
 ```toml
 [project]
@@ -434,11 +434,11 @@ build-backend = "hatchling.build"
 packages = ["src/ai_stack_persistence"]
 ```
 
-Add `packages/persistence` to the root `[tool.uv.workspace].members`, run `uv lock`, and commit the updated lock file with this task.
+将 `packages/persistence` 加入根目录的 `[tool.uv.workspace].members`，运行 `uv lock`，并随本任务提交更新后的锁文件。
 
-- [ ] **Step 2: Create the isolated PostgreSQL fixture**
+- [ ] **步骤 2：创建隔离的 PostgreSQL Fixture**
 
-Create `tests/integration/conftest.py` so repository and migration tests share one migrated Testcontainers database:
+创建 `tests/integration/conftest.py`，让 Repository 测试和迁移测试共享一个已完成迁移的 Testcontainers 数据库：
 
 ```python
 from collections.abc import AsyncIterator, Iterator
@@ -472,9 +472,9 @@ async def database(migrated_database_url: str) -> AsyncIterator[Database]:
     await database.dispose()
 ```
 
-- [ ] **Step 3: Write failing repository integration tests**
+- [ ] **步骤 3：编写失败的 Repository 集成测试**
 
-Create `tests/integration/test_repositories.py` using the shared `database` fixture and test this behavior:
+创建 `tests/integration/test_repositories.py`，使用共享的 `database` Fixture 测试以下行为：
 
 ```python
 @pytest.mark.integration
@@ -519,9 +519,9 @@ async def test_repository_enforces_tenant_scope(database: Database) -> None:
     assert result is None
 ```
 
-- [ ] **Step 4: Write a failing migration contract test**
+- [ ] **步骤 4：编写失败的迁移契约测试**
 
-Create `tests/integration/test_migrations.py`:
+创建 `tests/integration/test_migrations.py`：
 
 ```python
 @pytest.mark.integration
@@ -535,21 +535,21 @@ def test_phase_zero_migration_creates_required_tables(migrated_database_url: str
     assert {"run_id", "project_id", "tenant_id", "status", "version", "created_at", "updated_at"} <= run_columns
 ```
 
-Add `psycopg[binary]>=3,<4` to the root dev dependency group because Alembic and inspection run synchronously in tests.
+将 `psycopg[binary]>=3,<4` 加入根目录开发依赖组，因为测试中的 Alembic 与数据库结构检查采用同步方式运行。
 
-- [ ] **Step 5: Run persistence tests and confirm the red state**
+- [ ] **步骤 5：运行持久化测试并确认 Red 状态**
 
-Run:
+运行：
 
 ```bash
 uv run pytest tests/integration/test_repositories.py tests/integration/test_migrations.py -v -m integration
 ```
 
-Expected: FAIL because persistence modules and migration configuration do not exist.
+预期：测试失败，因为持久化模块和迁移配置尚不存在。
 
-- [ ] **Step 6: Implement database and ORM models**
+- [ ] **步骤 6：实现数据库连接和 ORM 模型**
 
-Create `database.py`:
+创建 `database.py`：
 
 ```python
 from collections.abc import AsyncIterator
@@ -572,7 +572,7 @@ class Database:
         await self.engine.dispose()
 ```
 
-Create declarative `ProjectRow` and `AgentRunRow` in `models.py` with the following exact column contract:
+在 `models.py` 中创建声明式 `ProjectRow` 和 `AgentRunRow`，严格遵循以下字段契约：
 
 ```python
 from datetime import datetime
@@ -620,9 +620,9 @@ class AgentRunRow(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 ```
 
-- [ ] **Step 7: Implement tenant-scoped repositories**
+- [ ] **步骤 7：实现带租户作用域的 Repository**
 
-Create `repositories.py` with `SqlAlchemyProjectRepository` and `SqlAlchemyRunRepository`. Map ORM rows to immutable domain models and ensure every `get()` predicate includes both the object ID and `tenant_id`:
+在 `repositories.py` 中创建 `SqlAlchemyProjectRepository` 和 `SqlAlchemyRunRepository`。把 ORM 行映射为不可变领域模型，并确保每个 `get()` 条件同时包含对象 ID 和 `tenant_id`：
 
 ```python
 class SqlAlchemyProjectRepository(ProjectRepository):
@@ -642,13 +642,13 @@ class SqlAlchemyProjectRepository(ProjectRepository):
         return None if row is None else Project.model_validate(row, from_attributes=True)
 ```
 
-Implement `SqlAlchemyRunRepository` with the identical ID-plus-tenant predicate and return `AgentRun.model_validate(row, from_attributes=True)` when a row exists.
+以相同的“ID + 租户”条件实现 `SqlAlchemyRunRepository`；存在数据行时返回 `AgentRun.model_validate(row, from_attributes=True)`。
 
-- [ ] **Step 8: Implement migration and infrastructure health**
+- [ ] **步骤 8：实现数据库迁移和基础设施健康检查**
 
-Create Alembic configuration rooted at `packages/persistence`. Migration `0001_phase0.py` must create `projects` first, then `agent_runs`, indexes on tenant IDs, the foreign key, status check constraint, and matching downgrade operations in reverse order.
+创建以 `packages/persistence` 为根目录的 Alembic 配置。迁移 `0001_phase0.py` 必须先创建 `projects`，再创建 `agent_runs`，同时创建租户 ID 索引、外键和状态检查约束；降级操作按相反顺序执行。
 
-Create `health.py`:
+创建 `health.py`：
 
 ```python
 from redis.asyncio import Redis
@@ -678,19 +678,19 @@ class InfrastructureHealth:
         return checks
 ```
 
-Do not log connection URLs or caught exception payloads in this Phase 0 probe.
+阶段 0 的该探针不得记录连接 URL 或捕获到的异常内容。
 
-- [ ] **Step 9: Run persistence tests and verify green**
+- [ ] **步骤 9：运行持久化测试并确认 Green 状态**
 
-Run:
+运行：
 
 ```bash
 uv run pytest tests/integration/test_repositories.py tests/integration/test_migrations.py -v -m integration
 ```
 
-Expected: repository and migration tests all PASS.
+预期：Repository 测试和迁移测试全部通过。
 
-- [ ] **Step 10: Commit persistence**
+- [ ] **步骤 10：提交持久化实现**
 
 ```bash
 git add pyproject.toml uv.lock packages/persistence tests/integration
@@ -699,27 +699,27 @@ git commit -m "feat: add postgres persistence foundation"
 
 ---
 
-### Task 3: FastAPI Health, Project, and Empty-Run API
+### 任务 3：FastAPI 健康检查、项目与空运行接口
 
-**Files:**
-- Create: `apps/api/pyproject.toml`
-- Create: `apps/api/src/ai_stack_api/config.py`
-- Create: `apps/api/src/ai_stack_api/dependencies.py`
-- Create: `apps/api/src/ai_stack_api/main.py`
-- Create: `apps/api/src/ai_stack_api/routes/health.py`
-- Create: `apps/api/src/ai_stack_api/routes/projects.py`
-- Create: `apps/api/src/ai_stack_api/routes/runs.py`
-- Create: package `__init__.py` files
-- Test: `tests/unit/api/test_routes.py`
-- Modify: `uv.lock`
+**文件：**
+- 新建：`apps/api/pyproject.toml`
+- 新建：`apps/api/src/ai_stack_api/config.py`
+- 新建：`apps/api/src/ai_stack_api/dependencies.py`
+- 新建：`apps/api/src/ai_stack_api/main.py`
+- 新建：`apps/api/src/ai_stack_api/routes/health.py`
+- 新建：`apps/api/src/ai_stack_api/routes/projects.py`
+- 新建：`apps/api/src/ai_stack_api/routes/runs.py`
+- 新建：各包的 `__init__.py`
+- 测试：`tests/unit/api/test_routes.py`
+- 修改：`uv.lock`
 
-**Interfaces:**
-- Consumes: domain factories and repository ports from Task 1; `Database`, SQLAlchemy repositories, and `InfrastructureHealth` from Task 2.
-- Produces: `create_app() -> FastAPI` and the Phase 0 HTTP contract under `/api`.
+**接口：**
+- 输入依赖：任务 1 的领域工厂和 Repository 端口，以及任务 2 的 `Database`、SQLAlchemy Repository 和 `InfrastructureHealth`。
+- 输出能力：`create_app() -> FastAPI`，以及 `/api` 下的阶段 0 HTTP 契约。
 
-- [ ] **Step 1: Add API package dependencies**
+- [ ] **步骤 1：添加 API 包依赖**
 
-Create `apps/api/pyproject.toml`:
+创建 `apps/api/pyproject.toml`：
 
 ```toml
 [project]
@@ -749,13 +749,13 @@ build-backend = "hatchling.build"
 packages = ["src/ai_stack_api"]
 ```
 
-Add `apps/api` to the root `[tool.uv.workspace].members`, then run `uv lock` after creating the package.
+创建包后，将 `apps/api` 加入根目录的 `[tool.uv.workspace].members`，然后运行 `uv lock`。
 
-- [ ] **Step 2: Write failing API route tests with fakes**
+- [ ] **步骤 2：使用 Fake 编写失败的 API 路由测试**
 
-Create `tests/unit/api/test_routes.py`. Implement in-memory fakes that satisfy `ProjectRepository`, `RunRepository`, and a health probe with an async `check()` method. Override dependencies on an app returned by `create_app()`.
+创建 `tests/unit/api/test_routes.py`。实现满足 `ProjectRepository`、`RunRepository` 契约的内存 Fake，以及带异步 `check()` 方法的健康探针 Fake；覆盖 `create_app()` 返回应用中的依赖。
 
-Test the complete contract:
+测试完整契约：
 
 ```python
 def test_liveness() -> None:
@@ -811,21 +811,21 @@ def test_cross_tenant_reads_return_not_found() -> None:
     assert response.status_code == 404
 ```
 
-Also test readiness returns HTTP `503` with `status="not_ready"` when either dependency reports `error`, missing `X-Tenant-ID` returns `422`, a nonexistent project returns `404`, and starting a run for another tenant returns `404`.
+还要测试以下情况：任一依赖报告 `error` 时，就绪接口返回 HTTP `503` 和 `status="not_ready"`；缺少 `X-Tenant-ID` 时返回 `422`；项目不存在时返回 `404`；为其他租户的项目启动 Run 时返回 `404`。
 
-- [ ] **Step 3: Run API tests and confirm the red state**
+- [ ] **步骤 3：运行 API 测试并确认 Red 状态**
 
-Run:
+运行：
 
 ```bash
 uv run --package ai-stack-api pytest tests/unit/api/test_routes.py -v
 ```
 
-Expected: FAIL because `ai_stack_api` does not exist.
+预期：测试失败，因为 `ai_stack_api` 尚不存在。
 
-- [ ] **Step 4: Implement settings and dependencies**
+- [ ] **步骤 4：实现配置和依赖注入**
 
-Create `config.py`:
+创建 `config.py`：
 
 ```python
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -838,7 +838,7 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
 ```
 
-In `dependencies.py`, define one request-cached session dependency so routes that need both repositories still use a single transaction:
+在 `dependencies.py` 中定义一个按请求缓存的 Session 依赖，使同时需要两个 Repository 的路由仍然使用同一个事务：
 
 ```python
 from collections.abc import AsyncIterator
@@ -888,11 +888,11 @@ def health_probe(request: Request) -> InfrastructureHealth:
     return request.app.state.health
 ```
 
-FastAPI caches `database_session` once per request, commits on success, rolls back on exception, and never exposes the session to route handlers. Add a test that sends an all-whitespace tenant header and expects HTTP `422`.
+FastAPI 在单次请求内缓存 `database_session`，成功时提交、异常时回滚，并且不向路由处理函数暴露 Session。增加一个全空白租户请求头的测试，预期 HTTP `422`。
 
-- [ ] **Step 5: Implement health routes**
+- [ ] **步骤 5：实现健康检查路由**
 
-Create `routes/health.py`:
+创建 `routes/health.py`：
 
 ```python
 router = APIRouter(prefix="/health", tags=["health"])
@@ -913,9 +913,9 @@ async def ready(probe: Annotated[InfrastructureHealth, Depends(health_probe)]) -
     )
 ```
 
-- [ ] **Step 6: Implement project and run routes**
+- [ ] **步骤 6：实现项目和 Run 路由**
 
-Use a request model containing only `name`; source `tenant_id` exclusively from the required header. Route signatures and responses:
+请求模型只包含 `name`；`tenant_id` 必须且只能来自请求头。路由签名和响应如下：
 
 ```python
 POST /api/projects                         -> 201 Project
@@ -924,13 +924,13 @@ POST /api/projects/{project_id}/runs       -> 201 AgentRun | 404
 GET  /api/runs/{run_id}                    -> 200 AgentRun | 404
 ```
 
-`POST /api/projects` constructs `ProjectCreate(tenant_id=header, name=body.name)`, calls `new_project()`, persists, and returns the model. Starting a run first loads the tenant-scoped project, then calls `new_run(project.project_id, tenant_id=project.tenant_id)`.
+`POST /api/projects` 构造 `ProjectCreate(tenant_id=header, name=body.name)`，调用 `new_project()`，完成持久化后返回模型。启动 Run 时，先加载租户作用域内的项目，再调用 `new_run(project.project_id, tenant_id=project.tenant_id)`。
 
-- [ ] **Step 7: Implement app factory and lifespan**
+- [ ] **步骤 7：实现应用工厂和生命周期**
 
-Create `main.py` with an async lifespan that constructs `Database`, Redis, and `InfrastructureHealth`, stores them on `app.state`, and closes Redis and the database engine on shutdown. `create_app()` registers all routers under `/api` and sets title `AI Stack Architect API`.
+在 `main.py` 中实现异步生命周期：创建 `Database`、Redis 和 `InfrastructureHealth`，保存到 `app.state`，并在关闭时释放 Redis 与数据库引擎。`create_app()` 在 `/api` 下注册所有路由，并把标题设置为 `AI Stack Architect API`。
 
-Expose:
+暴露以下入口：
 
 ```python
 app = create_app()
@@ -940,28 +940,28 @@ def run() -> None:
     uvicorn.run("ai_stack_api.main:app", host="0.0.0.0", port=8000, reload=False)
 ```
 
-- [ ] **Step 8: Run API tests and verify green**
+- [ ] **步骤 8：运行 API 测试并确认 Green 状态**
 
-Run:
+运行：
 
 ```bash
 uv run --package ai-stack-api pytest tests/unit/api/test_routes.py -v
 ```
 
-Expected: all route tests PASS.
+预期：所有路由测试通过。
 
-- [ ] **Step 9: Run all Python tests**
+- [ ] **步骤 9：运行全部 Python 测试**
 
-Run:
+运行：
 
 ```bash
 uv run pytest tests/unit -v
 uv run pytest tests/integration -v -m integration
 ```
 
-Expected: all unit and integration tests PASS.
+预期：所有单元测试和集成测试通过。
 
-- [ ] **Step 10: Commit the API slice**
+- [ ] **步骤 10：提交 API 垂直切片**
 
 ```bash
 git add apps/api tests/unit/api uv.lock
@@ -970,37 +970,37 @@ git commit -m "feat: add project and run api"
 
 ---
 
-### Task 4: Next.js SA Workbench Vertical Slice
+### 任务 4：Next.js SA Workbench 垂直切片
 
-**Files:**
-- Create: `package.json`
-- Create: `pnpm-workspace.yaml`
-- Create: `apps/web/package.json`
-- Create: standard Next.js TypeScript configuration files
-- Create: `apps/web/src/app/layout.tsx`
-- Create: `apps/web/src/app/page.tsx`
-- Create: `apps/web/src/app/providers.tsx`
-- Create: `apps/web/src/features/projects/workbench.tsx`
-- Create: `apps/web/src/lib/api.ts`
-- Create: `apps/web/src/test/setup.ts`
-- Test: `apps/web/src/lib/api.test.ts`
-- Test: `apps/web/src/features/projects/workbench.test.tsx`
-- Generate: `pnpm-lock.yaml`
+**文件：**
+- 新建：`package.json`
+- 新建：`pnpm-workspace.yaml`
+- 新建：`apps/web/package.json`
+- 新建：标准 Next.js TypeScript 配置文件
+- 新建：`apps/web/src/app/layout.tsx`
+- 新建：`apps/web/src/app/page.tsx`
+- 新建：`apps/web/src/app/providers.tsx`
+- 新建：`apps/web/src/features/projects/workbench.tsx`
+- 新建：`apps/web/src/lib/api.ts`
+- 新建：`apps/web/src/test/setup.ts`
+- 测试：`apps/web/src/lib/api.test.ts`
+- 测试：`apps/web/src/features/projects/workbench.test.tsx`
+- 生成：`pnpm-lock.yaml`
 
-**Interfaces:**
-- Consumes: Phase 0 HTTP endpoints from Task 3.
-- Produces: `PhaseZeroApi`, `ApiClient`, `ProjectDto`, `AgentRunDto`, and a browser flow for health → create project → start run → show `INTAKE`.
+**接口：**
+- 输入依赖：任务 3 提供的阶段 0 HTTP 接口。
+- 输出能力：`PhaseZeroApi`、`ApiClient`、`ProjectDto`、`AgentRunDto`，以及“健康检查 → 创建项目 → 启动 Run → 显示 `INTAKE`”的浏览器流程。
 
-- [ ] **Step 1: Create and lock the frontend workspace**
+- [ ] **步骤 1：创建并锁定前端工作区**
 
-Create `pnpm-workspace.yaml`:
+创建 `pnpm-workspace.yaml`：
 
 ```yaml
 packages:
   - apps/web
 ```
 
-Create root `package.json`:
+创建根目录 `package.json`：
 
 ```json
 {
@@ -1014,11 +1014,11 @@ Create root `package.json`:
 }
 ```
 
-Create `apps/web/package.json` with exact versions resolved by pnpm and committed to `pnpm-lock.yaml`. Dependencies: `next`, `react`, `react-dom`, `@tanstack/react-query`. Dev dependencies: TypeScript, React/Node types, Vitest, jsdom, Testing Library React, Testing Library user-event, and jest-dom. Do not use `latest` in committed manifests.
+创建 `apps/web/package.json`，由 pnpm 解析精确版本并提交到 `pnpm-lock.yaml`。运行依赖包括 `next`、`react`、`react-dom`、`@tanstack/react-query`；开发依赖包括 TypeScript、React/Node 类型、Vitest、jsdom、Testing Library React、Testing Library user-event 和 jest-dom。提交的清单中不得使用 `latest`。
 
-- [ ] **Step 2: Write the failing API client test**
+- [ ] **步骤 2：编写失败的 API 客户端测试**
 
-Create `apps/web/src/lib/api.test.ts`:
+创建 `apps/web/src/lib/api.test.ts`：
 
 ```typescript
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1058,9 +1058,9 @@ describe("ApiClient", () => {
 });
 ```
 
-- [ ] **Step 3: Write the failing Workbench test**
+- [ ] **步骤 3：编写失败的 Workbench 测试**
 
-Create `workbench.test.tsx` with a fresh `QueryClient` per test and an injected fake `ApiClient`:
+创建 `workbench.test.tsx`：每个测试使用全新的 `QueryClient`，并注入 Fake `ApiClient`：
 
 ```typescript
 it("creates a project, starts a run, and displays its status", async () => {
@@ -1083,21 +1083,21 @@ it("creates a project, starts a run, and displays its status", async () => {
 });
 ```
 
-Also test the create button remains disabled for blank tenant or project name, and API failures render a concise actionable error without exposing raw response bodies.
+还要测试：租户或项目名称为空时，创建按钮保持禁用；API 失败时，界面显示简洁且可操作的错误，不暴露原始响应内容。
 
-- [ ] **Step 4: Run frontend tests and confirm the red state**
+- [ ] **步骤 4：运行前端测试并确认 Red 状态**
 
-Run:
+运行：
 
 ```bash
 pnpm test:web -- --run
 ```
 
-Expected: FAIL because `ApiClient` and `Workbench` do not exist.
+预期：测试失败，因为 `ApiClient` 和 `Workbench` 尚不存在。
 
-- [ ] **Step 5: Implement the typed API client**
+- [ ] **步骤 5：实现类型化 API 客户端**
 
-Create `api.ts` with exact DTOs and methods:
+创建 `api.ts`，严格定义以下 DTO 和方法：
 
 ```typescript
 export type ProjectDto = {
@@ -1183,24 +1183,24 @@ export const defaultApiClient = new ApiClient(
 );
 ```
 
-The client deliberately converts failures to status-only `ApiError` values and never copies an untrusted response body into UI text.
+客户端主动把失败转换为只包含状态码的 `ApiError`，绝不把不可信的响应正文复制到 UI 文本中。
 
-- [ ] **Step 6: Implement providers and Workbench**
+- [ ] **步骤 6：实现 Providers 和 Workbench**
 
-Create a client-only `Providers` component with one stable `QueryClient`. `Workbench` receives `client: PhaseZeroApi = defaultApiClient` so the test fake remains structurally assignable, stores only tenant and name as local form state, and uses two `useMutation` calls:
+创建仅在客户端运行的 `Providers` 组件，并保持一个稳定的 `QueryClient`。`Workbench` 接收 `client: PhaseZeroApi = defaultApiClient`，使测试 Fake 可以按结构类型赋值；本地表单状态只保存租户和名称，并使用两个 `useMutation`：
 
-1. create project;
-2. start run using the returned project ID.
+1. 创建项目；
+2. 使用返回的项目 ID 启动 Run。
 
-Render one ordered vertical flow: API readiness, project form, created project summary, start-run action, and run status. Keep Phase 0 styling intentionally minimal; reuse the Trace Blueprint vocabulary without building the full production design system.
+按顺序渲染单一纵向流程：API 就绪状态、项目表单、已创建项目摘要、启动 Run 操作和运行状态。阶段 0 的样式保持精简；复用 Trace Blueprint 的视觉语言，但不构建完整生产级设计系统。
 
-- [ ] **Step 7: Implement App Router entry points**
+- [ ] **步骤 7：实现 App Router 入口**
 
-`layout.tsx` exports metadata title `AI Stack Architect` and wraps children in `Providers`. `page.tsx` renders a heading, the Phase 0 description, and `<Workbench />`. Read `NEXT_PUBLIC_API_BASE_URL` once in `api.ts`, defaulting to `http://localhost:8000` for local development.
+`layout.tsx` 导出标题为 `AI Stack Architect` 的元数据，并使用 `Providers` 包裹子组件。`page.tsx` 渲染标题、阶段 0 说明和 `<Workbench />`。在 `api.ts` 中只读取一次 `NEXT_PUBLIC_API_BASE_URL`，本地开发默认值为 `http://localhost:8000`。
 
-- [ ] **Step 8: Run tests, typecheck, and build**
+- [ ] **步骤 8：运行测试、类型检查和构建**
 
-Run:
+运行：
 
 ```bash
 pnpm test:web -- --run
@@ -1208,9 +1208,9 @@ pnpm typecheck:web
 pnpm build:web
 ```
 
-Expected: all tests PASS, TypeScript exits `0`, and Next.js production build exits `0`.
+预期：所有测试通过，TypeScript 以 `0` 退出，Next.js 生产构建也以 `0` 退出。
 
-- [ ] **Step 9: Commit the Workbench slice**
+- [ ] **步骤 9：提交 Workbench 垂直切片**
 
 ```bash
 git add package.json pnpm-workspace.yaml pnpm-lock.yaml apps/web
@@ -1219,22 +1219,22 @@ git commit -m "feat: add phase zero sa workbench"
 
 ---
 
-### Task 5: Docker Compose and Clean-Environment Smoke Test
+### 任务 5：Docker Compose 与干净环境 Smoke 测试
 
-**Files:**
-- Create: `apps/api/Dockerfile`
-- Create: `apps/web/Dockerfile`
-- Create: `compose.yaml`
-- Create: `scripts/smoke.py`
-- Test: `tests/smoke/test_compose_contract.py`
+**文件：**
+- 新建：`apps/api/Dockerfile`
+- 新建：`apps/web/Dockerfile`
+- 新建：`compose.yaml`
+- 新建：`scripts/smoke.py`
+- 测试：`tests/smoke/test_compose_contract.py`
 
-**Interfaces:**
-- Consumes: API and web processes from Tasks 3–4.
-- Produces: a reproducible four-service local stack and an executable end-to-end smoke check.
+**接口：**
+- 输入依赖：任务 3–4 提供的 API 和 Web 进程。
+- 输出能力：可复现的四服务本地环境，以及可执行的端到端 Smoke 检查。
 
-- [ ] **Step 1: Write the failing Compose contract test**
+- [ ] **步骤 1：编写失败的 Compose 契约测试**
 
-Add `pyyaml` to the root dev dependency group and create `tests/smoke/test_compose_contract.py`:
+将 `pyyaml` 加入根目录开发依赖组，并创建 `tests/smoke/test_compose_contract.py`：
 
 ```python
 from pathlib import Path
@@ -1255,25 +1255,25 @@ def test_compose_defines_required_services_and_health_dependencies() -> None:
     assert "healthcheck" in services["api"]
 ```
 
-- [ ] **Step 2: Run the Compose contract test and confirm red**
+- [ ] **步骤 2：运行 Compose 契约测试并确认 Red 状态**
 
-Run:
+运行：
 
 ```bash
 uv run pytest tests/smoke/test_compose_contract.py -v -m smoke
 ```
 
-Expected: FAIL because `compose.yaml` does not exist.
+预期：测试失败，因为 `compose.yaml` 尚不存在。
 
-- [ ] **Step 3: Implement production-oriented Dockerfiles**
+- [ ] **步骤 3：实现面向生产的 Dockerfile**
 
-The API Dockerfile uses a Python 3.12 slim base, installs the locked uv workspace with `uv sync --frozen --no-dev --package ai-stack-api`, runs Alembic before Uvicorn in the container command, exposes `8000`, and runs as a non-root user.
+API Dockerfile 使用 Python 3.12 slim 基础镜像，通过 `uv sync --frozen --no-dev --package ai-stack-api` 安装已锁定的 uv 工作区；容器命令先运行 Alembic，再启动 Uvicorn；暴露 `8000` 端口，并使用非 root 用户运行。
 
-The web Dockerfile uses pnpm through Corepack, installs with `pnpm install --frozen-lockfile`, builds Next.js, copies the standalone output into a minimal runtime stage, exposes `3000`, and runs as a non-root user.
+Web Dockerfile 通过 Corepack 使用 pnpm，以 `pnpm install --frozen-lockfile` 安装依赖并构建 Next.js；把 standalone 产物复制到最小运行阶段，暴露 `3000` 端口，并使用非 root 用户运行。
 
-- [ ] **Step 4: Implement Compose services**
+- [ ] **步骤 4：实现 Compose 服务**
 
-Create `compose.yaml` with:
+创建包含以下内容的 `compose.yaml`：
 
 ```yaml
 services:
@@ -1330,23 +1330,23 @@ volumes:
   postgres_data:
 ```
 
-Only development credentials appear in Compose; production secrets remain external.
+Compose 中只允许出现本地开发凭据；生产密钥必须保留在外部。
 
-- [ ] **Step 5: Implement the vertical-slice smoke script**
+- [ ] **步骤 5：实现垂直切片 Smoke 脚本**
 
-Create `scripts/smoke.py` using only Python standard library. It must:
+仅使用 Python 标准库创建 `scripts/smoke.py`。脚本必须：
 
-1. poll `/api/health/ready` for up to 90 seconds;
-2. assert PostgreSQL and Redis are `ok`;
-3. POST a project with `X-Tenant-ID: smoke-tenant`;
-4. POST an empty run for that project;
-5. GET the run and assert `status == "INTAKE"` and `version == 1`;
-6. GET `http://localhost:3000` and assert the page contains `AI Stack Architect`;
-7. print IDs and statuses only, never connection strings or response headers.
+1. 最多轮询 `/api/health/ready` 90 秒；
+2. 断言 PostgreSQL 和 Redis 状态均为 `ok`；
+3. 使用 `X-Tenant-ID: smoke-tenant` 创建项目；
+4. 为该项目创建一个空 Run；
+5. 查询 Run，并断言 `status == "INTAKE"` 且 `version == 1`；
+6. 请求 `http://localhost:3000`，并断言页面包含 `AI Stack Architect`；
+7. 只打印 ID 和状态，不打印连接字符串或响应头。
 
-- [ ] **Step 6: Run the contract test and Compose smoke test**
+- [ ] **步骤 6：运行契约测试和 Compose Smoke 测试**
 
-Run:
+运行：
 
 ```bash
 uv run pytest tests/smoke/test_compose_contract.py -v -m smoke
@@ -1356,9 +1356,9 @@ uv run python scripts/smoke.py
 docker compose down
 ```
 
-Expected: contract test PASS, Compose config exits `0`, all services become healthy, and smoke script prints `project=created run=INTAKE web=ok`. Named PostgreSQL volume is preserved by ordinary `docker compose down`.
+预期：契约测试通过，Compose 配置检查以 `0` 退出，所有服务进入健康状态，Smoke 脚本打印 `project=created run=INTAKE web=ok`。普通 `docker compose down` 会保留具名 PostgreSQL 数据卷。
 
-- [ ] **Step 7: Commit container support**
+- [ ] **步骤 7：提交容器支持**
 
 ```bash
 git add apps/api/Dockerfile apps/web/Dockerfile compose.yaml scripts/smoke.py tests/smoke pyproject.toml uv.lock
@@ -1367,20 +1367,20 @@ git commit -m "feat: add reproducible local stack"
 
 ---
 
-### Task 6: CI Gates and Phase 0 Runbook
+### 任务 6：CI 门禁与阶段 0 运行手册
 
-**Files:**
-- Create: `.github/workflows/ci.yml`
-- Create: `README.md`
-- Modify: `docs/architecture-visuals/README.md`
+**文件：**
+- 新建：`.github/workflows/ci.yml`
+- 新建：`README.md`
+- 修改：`docs/architecture-visuals/README.md`
 
-**Interfaces:**
-- Consumes: all Phase 0 test and build commands.
-- Produces: repeatable pull-request gates and a ten-minute local demo path.
+**接口：**
+- 输入依赖：阶段 0 的全部测试和构建命令。
+- 输出能力：可重复执行的 Pull Request 门禁，以及十分钟内可完成的本地演示路径。
 
-- [ ] **Step 1: Write the CI workflow**
+- [ ] **步骤 1：编写 CI 工作流**
 
-Create `.github/workflows/ci.yml` with two jobs on pull requests and pushes to `main`:
+创建 `.github/workflows/ci.yml`，在 Pull Request 和推送到 `main` 时运行两个 Job：
 
 ```yaml
 name: ci
@@ -1421,27 +1421,27 @@ jobs:
       - run: pnpm build:web
 ```
 
-Pin action major versions as shown and let Dependabot or an explicit maintenance task review upgrades; never silently advance CI actions while implementing a feature.
+按示例固定 Action 主版本，由 Dependabot 或明确的维护任务审查升级；实现功能时不得静默升级 CI Action。
 
-- [ ] **Step 2: Write the Phase 0 runbook**
+- [ ] **步骤 2：编写阶段 0 运行手册**
 
-Create `README.md` with these exact sections:
+创建 `README.md`，包含以下固定章节：
 
 ```markdown
 # AI Stack Architect
 
-## What Phase 0 proves
-## Architecture and design links
-## Prerequisites
-## Start in under 10 minutes
-## Create a project and empty run
-## Run tests
-## Stop services and preserve data
-## Troubleshooting
-## Phase roadmap
+## 阶段 0 证明了什么
+## 架构与设计链接
+## 前置条件
+## 十分钟内启动
+## 创建项目和空 Run
+## 运行测试
+## 停止服务并保留数据
+## 故障排查
+## 阶段路线图
 ```
 
-The start path is:
+启动流程如下：
 
 ```bash
 cp .env.example .env
@@ -1449,15 +1449,15 @@ docker compose up --build -d --wait
 uv run python scripts/smoke.py
 ```
 
-Include curl examples for project creation and starting a run, both with `X-Tenant-ID`. Explain that Phase 0 stops at `INTAKE`, that LangGraph begins in Phase 1, and that `docker compose down -v` removes local PostgreSQL data and must be used only when the user intentionally wants a clean database.
+提供使用 curl 创建项目和启动 Run 的示例，两者都必须包含 `X-Tenant-ID`。说明阶段 0 停止在 `INTAKE`，LangGraph 从阶段 1 开始；同时说明 `docker compose down -v` 会删除本地 PostgreSQL 数据，仅在用户明确需要干净数据库时使用。
 
-- [ ] **Step 3: Link the runbook from the architecture archive**
+- [ ] **步骤 3：从架构归档链接运行手册**
 
-Add a `Project runbook` entry to `docs/architecture-visuals/README.md` pointing to `../../README.md`. Do not modify the visual design files.
+在 `docs/architecture-visuals/README.md` 中增加“项目运行手册”条目，指向 `../../README.md`。不得修改视觉设计文件。
 
-- [ ] **Step 4: Run the complete Phase 0 verification matrix**
+- [ ] **步骤 4：运行完整的阶段 0 验证矩阵**
 
-Run:
+运行：
 
 ```bash
 uv lock --check
@@ -1474,11 +1474,11 @@ uv run python scripts/smoke.py
 docker compose down
 ```
 
-Expected: every command exits `0`; all tests pass; the production web build succeeds; Compose becomes healthy; smoke output confirms `project=created run=INTAKE web=ok`.
+预期：每条命令都以 `0` 退出；所有测试通过；Web 生产构建成功；Compose 进入健康状态；Smoke 输出确认 `project=created run=INTAKE web=ok`。
 
-- [ ] **Step 5: Review for secret and artifact leakage**
+- [ ] **步骤 5：检查密钥和构建产物泄漏**
 
-Run:
+运行：
 
 ```bash
 git status --short
@@ -1486,41 +1486,41 @@ git diff --check
 git grep -n -E "(BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|api[_-]?key\s*=|password\s*=)" -- ':!pnpm-lock.yaml' ':!uv.lock' ':!compose.yaml' ':!.env.example'
 ```
 
-Expected: only intended Phase 0 files are pending, `git diff --check` is clean, and the scan returns no matches after excluding lock files and the two documented local-development configuration files.
+预期：只有计划内的阶段 0 文件处于待提交状态；`git diff --check` 无问题；排除锁文件和两份已说明的本地开发配置后，扫描无匹配项。
 
-- [ ] **Step 6: Commit CI and documentation**
+- [ ] **步骤 6：提交 CI 和文档**
 
 ```bash
 git add .github/workflows/ci.yml README.md docs/architecture-visuals/README.md
 git commit -m "docs: add phase zero runbook and ci gates"
 ```
 
-- [ ] **Step 7: Record the Phase 0 handoff**
+- [ ] **步骤 7：记录阶段 0 交接信息**
 
-Run:
+运行：
 
 ```bash
 git log --oneline --decorate -6
 git status --short
 ```
 
-Expected: six focused Phase 0 commits are visible and the working tree is clean. Record the exact test counts and smoke result in the task handoff; do not claim Phase 1 behavior.
+预期：可以看到六个聚焦的阶段 0 提交，工作区保持干净。在任务交接中记录精确测试数量和 Smoke 结果，不得声称已实现阶段 1 行为。
 
 ---
 
-## Phase 0 Completion Criteria
+## 阶段 0 完成标准
 
-- A clean machine with Docker, Python 3.12, uv, Node 22, and pnpm can start the stack from the committed lock files.
-- `GET /api/health/live` returns `200 {"status":"ok"}`.
-- `GET /api/health/ready` returns `200` only when PostgreSQL and Redis are reachable; otherwise it returns `503` with per-dependency status.
-- A tenant-scoped project can be created and read.
-- An empty tenant-scoped run can be created and read with `status=INTAKE` and `version=1`.
-- Cross-tenant reads behave as not found.
-- PostgreSQL persists projects and runs; Redis contains no project or run facts.
-- The browser flow creates a project, starts a run, and displays `INTAKE`.
-- Unit, integration, migration, frontend, typecheck, build, Compose contract, and vertical-slice smoke checks all pass.
-- No Phase 1 orchestration, Agent logic, RAG, capacity calculation, solution generation, or approvals are implemented.
+- 安装 Docker、Python 3.12、uv、Node 22 和 pnpm 的干净环境，可以通过已提交的锁文件启动整套系统。
+- `GET /api/health/live` 返回 `200 {"status":"ok"}`。
+- 只有 PostgreSQL 和 Redis 都可访问时，`GET /api/health/ready` 才返回 `200`；否则返回 `503` 和各依赖状态。
+- 可以创建和读取带租户作用域的项目。
+- 可以创建和读取空 Run，且 `status=INTAKE`、`version=1`。
+- 跨租户读取表现为资源不存在。
+- PostgreSQL 持久化项目与 Run；Redis 不保存项目或 Run 事实。
+- 浏览器流程能够创建项目、启动 Run 并显示 `INTAKE`。
+- 单元测试、集成测试、迁移测试、前端测试、类型检查、构建、Compose 契约和垂直切片 Smoke 检查全部通过。
+- 不实现阶段 1 的编排、Agent 逻辑、RAG、容量计算、方案生成或审批。
 
-## Next Plan Boundary
+## 下一计划边界
 
-After this plan passes, create `docs/superpowers/plans/2026-08-25-ai-stack-architect-phase-1-requirements-state-machine.md`. It will add `RequirementSpec`, Requirement Analyst, LangGraph state transitions, PostgreSQL checkpoints, clarification pause/resume, and optimistic concurrency without changing the Phase 0 HTTP contracts.
+本计划通过后，创建 `docs/superpowers/plans/2026-08-25-ai-stack-architect-phase-1-requirements-state-machine.md`。下一计划将增加 `RequirementSpec`、Requirement Analyst、LangGraph 状态转换、PostgreSQL 检查点、澄清暂停/恢复和乐观并发控制，同时保持阶段 0 HTTP 契约不变。

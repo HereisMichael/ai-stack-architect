@@ -1,89 +1,89 @@
-# Phase 0 Code Walkthrough
+# AI Stack Architect 阶段 0 代码导读
 
-This document grows with the implementation. Each checkpoint explains the business goal, architecture boundary, TDD cycle, important code paths, design trade-offs, and an interview-ready summary.
+本文档随项目实现持续更新。每个检查点都会说明业务目标、架构边界、TDD 循环、关键代码路径、设计取舍，以及可用于面试的总结。
 
-## Checkpoint 1: Domain foundation
+## 检查点 1：领域基础
 
-### What we are building
+### 我们正在实现什么
 
-The domain package defines the business language shared by the API and persistence layers. It knows what a project and an agent run are, but it does not know about HTTP, SQL, Redis, or UI frameworks.
+领域包定义 API 层与持久化层共同使用的业务语言。它知道什么是项目、什么是 Agent Run，但不知道 HTTP、SQL、Redis 或 UI 框架的实现细节。
 
-### Why this boundary matters
+### 为什么要建立这条边界
 
-Keeping domain rules independent makes them fast to test and prevents infrastructure choices from leaking into business decisions. FastAPI and SQLAlchemy will depend on these contracts later; the domain package will not depend on them.
+让领域规则保持独立，可以提高测试速度，并防止基础设施选择渗透到业务决策中。后续 FastAPI 和 SQLAlchemy 会依赖这些领域契约，但领域包不会反向依赖它们。
 
-### TDD target
+### TDD 目标
 
-The first test suite protects three observable behaviors:
+第一组测试保护三个可观察行为：
 
-1. project input is normalized and a new project begins at version 1;
-2. blank tenant and project identifiers are rejected;
-3. a new agent run begins in the `INTAKE` state at version 1.
+1. 项目输入会被规范化，新项目的版本从 1 开始；
+2. 空白的租户标识和项目名称会被拒绝；
+3. 新 Agent Run 从 `INTAKE` 状态和版本 1 开始。
 
-### Red evidence
+### Red：失败证据
 
-The first valid run used the project-managed Python 3.12.13 environment and failed during collection with:
+第一次有效运行使用项目管理的 Python 3.12.13 环境，并在测试收集阶段出现以下失败：
 
 ```text
 ModuleNotFoundError: No module named 'ai_stack_domain'
 ```
 
-This is the intended failure: the test runner and dependencies work, while the requested business module does not exist yet. An earlier attempt accidentally reached the system Python 3.13 test runner; that was an environment failure, not a useful Red, so it was corrected before implementation.
+这是预期失败：测试运行器和依赖已经正常工作，但目标业务模块尚不存在。更早的一次尝试误用了系统 Python 3.13 的测试运行器，那属于环境错误，不是有效的 Red，因此在开始实现前先修正了运行环境。
 
-### Green implementation
+### Green：最小实现
 
-The minimal implementation is split into four files:
+最小实现拆分为四个文件：
 
-- `project.py` owns project input validation, the immutable `Project` model, and `new_project()`;
-- `run.py` owns the run state vocabulary, immutable `AgentRun`, and `new_run()`;
-- `ports.py` defines storage capabilities without choosing PostgreSQL or another database;
-- `__init__.py` is the public entry point other packages import.
+- `project.py`：负责项目输入校验、不可变的 `Project` 模型和 `new_project()`；
+- `run.py`：负责运行状态词汇、不可变的 `AgentRun` 模型和 `new_run()`；
+- `ports.py`：定义存储能力，但不指定 PostgreSQL 或其他数据库；
+- `__init__.py`：作为其他包导入领域能力的公共入口。
 
-The verified result is:
+验证结果：
 
 ```text
 4 passed in 0.19s
 Python 3.12.13
 ```
 
-### Data flow
+### 数据流
 
 ```text
-raw tenant/name
+原始 tenant/name
       |
       v
-ProjectCreate -- validate and strip whitespace
+ProjectCreate -- 校验并清理首尾空白
       |
       v
-new_project() -- assign UUID, version=1, UTC timestamp
+new_project() -- 分配 UUID、version=1 和 UTC 时间
       |
       v
-Project -- immutable domain fact
+Project -- 不可变的领域事实
       |
       v
-new_run() -- bind project and tenant, status=INTAKE, version=1
+new_run() -- 绑定项目与租户，status=INTAKE，version=1
       |
       v
-AgentRun -- immutable domain fact
+AgentRun -- 不可变的领域事实
 ```
 
-### Important implementation choices
+### 重要实现选择
 
-`ProjectCreate` and `Project` are separate because an input command does not yet have a database identity, version, or creation time. Mixing them would let callers supply server-owned fields.
+`ProjectCreate` 和 `Project` 分开建模，是因为输入命令还没有数据库身份、版本或创建时间。如果混用同一个模型，调用方就可能提交本应由服务端控制的字段。
 
-`now` is injectable in the factory functions. Production callers omit it and receive the current UTC time; tests provide a literal time, which makes assertions deterministic without mocking the clock.
+工厂函数允许注入 `now`。生产调用方不传该参数时会获得当前 UTC 时间；测试传入固定时间，因此不用模拟整个时钟模块，也能得到确定性的断言。
 
-`RunStatus` is a `StrEnum`. It behaves like a domain enum in Python while serializing naturally as a string at later HTTP and database boundaries.
+`RunStatus` 使用 `StrEnum`。它在 Python 中具有领域枚举的约束能力，同时在后续 HTTP 和数据库边界上可以自然序列化为字符串。
 
-Repository classes are `Protocol` contracts. The domain layer says which operations it needs, while the persistence layer added in the next checkpoint decides how SQLAlchemy fulfills them. This is dependency inversion: infrastructure depends on the business contract.
+Repository 使用 `Protocol` 定义契约。领域层只声明自己需要哪些操作；下一个检查点的持久化层再决定如何通过 SQLAlchemy 实现这些操作。这体现了依赖倒置：基础设施依赖业务契约，而不是业务代码依赖具体数据库框架。
 
-### Interview-ready summary
+### 面试表达
 
-> I start with a framework-independent domain package. Pydantic models enforce typed invariants, factory functions own identity and initial state, and repository Protocols invert the dependency on persistence. The API and SQLAlchemy layers can change independently as long as they preserve these contracts. I verify the behavior test-first, including input normalization, invalid input, version initialization, and the initial Agent state.
+> 我会先建立一个与框架无关的领域包。Pydantic 模型负责保证类型和业务不变量，工厂函数负责生成身份与初始状态，Repository Protocol 则反转领域层对持久化的依赖。只要契约不变，API 和 SQLAlchemy 实现就可以独立演进。我使用测试先行验证输入规范化、非法输入、初始版本和 Agent 初始状态。
 
-### Questions to check your understanding
+### 理解检查
 
-1. Why should the client not be allowed to send `version` or `created_at` when creating a project?
-2. What coupling would appear if `ProjectRepository` directly imported SQLAlchemy's `AsyncSession`?
-3. Why is injecting `now` preferable to mocking the entire `datetime` module?
-4. Which future phase should be responsible for changing a Run from `INTAKE` to `CLARIFY`?
+1. 创建项目时，为什么不应该允许客户端提交 `version` 或 `created_at`？
+2. 如果 `ProjectRepository` 直接导入 SQLAlchemy 的 `AsyncSession`，会产生什么耦合？
+3. 为什么注入 `now` 比模拟整个 `datetime` 模块更合适？
+4. 未来应该由哪个阶段负责把 Run 从 `INTAKE` 推进到 `CLARIFY`？
