@@ -117,6 +117,7 @@ def upgrade() -> None:
         sa.Column("question_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("tenant_id", sa.String(length=128), nullable=False),
         sa.Column("project_id", postgresql.UUID(as_uuid=True), nullable=False),
+        sa.Column("position", sa.Integer(), nullable=False),
         json_list_column("missing_field_keys"),
         sa.Column("text", sa.Text(), nullable=False),
         sa.Column("decision_impact", sa.Text(), nullable=False),

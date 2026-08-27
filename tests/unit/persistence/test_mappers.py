@@ -15,6 +15,7 @@ from ai_stack_persistence.models import AgentRunRow, ProjectRow
 FIXED_NOW = datetime(2026, 8, 28, 3, 15, tzinfo=UTC)
 PROJECT_ID = UUID("11111111-1111-4111-8111-111111111111")
 RUN_ID = UUID("22222222-2222-4222-8222-222222222222")
+REQUIREMENT_ID = UUID("33333333-3333-4333-8333-333333333333")
 
 
 def make_project() -> Project:
@@ -34,6 +35,7 @@ def make_run() -> AgentRun:
         tenant_id="tenant-a",
         status=RunStatus.CLARIFY,
         version=4,
+        requirement_version_id=REQUIREMENT_ID,
         created_at=FIXED_NOW,
         updated_at=FIXED_NOW,
     )
@@ -64,6 +66,7 @@ def test_run_mapping_is_explicit_and_bidirectional() -> None:
     assert row.tenant_id == run.tenant_id
     assert row.status == RunStatus.CLARIFY.value
     assert row.version == run.version
+    assert row.requirement_version_id == run.requirement_version_id
     assert row.created_at == run.created_at
     assert row.updated_at == run.updated_at
     assert run_from_row(row) == run

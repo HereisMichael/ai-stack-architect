@@ -87,6 +87,11 @@ class RequirementSpec(RequirementDetails):
             raise ValueError("clarification requirements must link their source answer")
         if self.source_kind is RequirementSourceKind.ORIGINAL_INPUT and has_answer:
             raise ValueError("original requirements cannot link a clarification answer")
+        if any(
+            question.requirement_version_id != self.requirement_version_id
+            for question in self.clarifying_questions
+        ):
+            raise ValueError("question requirement version must match its owner")
         return self
 
 

@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from ai_stack_domain import (
     ClarificationAnswer,
+    ClarifyingQuestion,
     CriticalFieldPolicy,
     IdentityTrust,
     RequirementDetails,
@@ -71,6 +72,31 @@ def test_requirement_spec_is_immutable_and_traces_parent_and_answer() -> None:
     assert isinstance(spec.hard_constraints, tuple)
     with pytest.raises(ValidationError):
         spec.version = 3
+
+
+def test_requirement_rejects_a_question_owned_by_another_version() -> None:
+    question = ClarifyingQuestion(
+        question_id=QUESTION_ID,
+        requirement_version_id=PARENT_ID,
+        missing_field_keys=("latency_slo_ms",),
+        text="What is the latency SLO?",
+        decision_impact="Determines serving topology.",
+    )
+
+    with pytest.raises(ValidationError, match="question requirement version"):
+        RequirementSpec(
+            **complete_details().model_dump(),
+            requirement_version_id=REQUIREMENT_ID,
+            project_id=PROJECT_ID,
+            tenant_id="tenant-a",
+            version=1,
+            source_kind=RequirementSourceKind.ORIGINAL_INPUT,
+            policy_version="phase1-v1",
+            missing_critical_fields=("latency_slo_ms",),
+            clarifying_questions=(question,),
+            redacted_source_input="Build enterprise RAG.",
+            created_at=FIXED_NOW,
+        )
 
 
 def test_clarification_answer_uses_stable_ids_and_demo_identity() -> None:

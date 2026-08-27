@@ -138,6 +138,7 @@ class ClarifyingQuestionRow(Base):
     question_id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), nullable=False)
     project_id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), nullable=False)
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
     missing_field_keys: Mapped[list[str]] = mapped_column(JSONB, default=list)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     decision_impact: Mapped[str] = mapped_column(Text, nullable=False)
