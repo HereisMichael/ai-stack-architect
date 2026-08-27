@@ -10,11 +10,15 @@ WORKDIR /app
 COPY --from=uv /uv /uvx /bin/
 COPY pyproject.toml uv.lock .python-version ./
 COPY apps/api/pyproject.toml apps/api/pyproject.toml
+COPY packages/agents/pyproject.toml packages/agents/pyproject.toml
 COPY packages/domain/pyproject.toml packages/domain/pyproject.toml
+COPY packages/orchestration/pyproject.toml packages/orchestration/pyproject.toml
 COPY packages/persistence/pyproject.toml packages/persistence/pyproject.toml
 RUN uv sync --frozen --no-dev --package ai-stack-api --no-install-workspace
 COPY apps/api apps/api
+COPY packages/agents packages/agents
 COPY packages/domain packages/domain
+COPY packages/orchestration packages/orchestration
 COPY packages/persistence packages/persistence
 RUN uv sync --frozen --no-dev --package ai-stack-api
 

@@ -3,7 +3,9 @@ name = "ai-stack-api"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "ai-stack-agents",
   "ai-stack-domain",
+  "ai-stack-orchestration",
   "ai-stack-persistence",
   "fastapi>=0.115,<1",
   "pydantic-settings>=2,<3",
@@ -14,7 +16,9 @@ dependencies = [
 ai-stack-api = "ai_stack_api.main:run"
 
 [tool.uv.sources]
+ai-stack-agents = { workspace = true }
 ai-stack-domain = { workspace = true }
+ai-stack-orchestration = { workspace = true }
 ai-stack-persistence = { workspace = true }
 
 [build-system]

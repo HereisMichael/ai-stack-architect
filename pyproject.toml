@@ -8,7 +8,13 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["apps/api", "packages/domain", "packages/persistence"]
+members = [
+  "apps/api",
+  "packages/agents",
+  "packages/domain",
+  "packages/orchestration",
+  "packages/persistence",
+]
 
 [dependency-groups]
 dev = [
