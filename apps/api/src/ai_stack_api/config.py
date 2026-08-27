@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     checkpoint_database_url: str | None = None
     redis_url: str = "redis://localhost:6379/0"
     web_origin: AnyUrl = "http://localhost:3000"
+    phase_one_policy_version: str = "phase1-v1"
 
     @field_validator("checkpoint_database_url")
     @classmethod

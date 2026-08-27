@@ -13,7 +13,14 @@ from ai_stack_persistence import (
 )
 
 from .config import Settings
-from .routes import health_router, projects_router, runs_router
+from .dependencies import build_phase_one_workflow
+from .errors import register_exception_handlers
+from .routes import (
+    health_router,
+    projects_router,
+    requirements_router,
+    runs_router,
+)
 
 
 @asynccontextmanager
@@ -34,6 +41,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.checkpointer = (
             None if checkpoint_store is None else checkpoint_store.checkpointer
         )
+        app.state.phase_one_workflow = (
+            None
+            if checkpoint_store is None
+            else build_phase_one_workflow(
+                database,
+                checkpoint_store,
+                policy_version=settings.phase_one_policy_version,
+            )
+        )
         try:
             yield
         finally:
@@ -48,6 +64,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     application.state.settings = resolved_settings
+    application.state.phase_one_workflow = None
+    register_exception_handlers(application)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=[str(resolved_settings.web_origin).rstrip("/")],
@@ -58,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(health_router, prefix="/api")
     application.include_router(projects_router, prefix="/api")
     application.include_router(runs_router, prefix="/api")
+    application.include_router(requirements_router, prefix="/api")
     return application
 
 

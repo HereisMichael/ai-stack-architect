@@ -102,15 +102,6 @@ async def validate_command_base(
 ) -> None:
     if run.project_id != command.project_id:
         raise RecoveryInconsistent("command project does not match run")
-    allowed_status = (
-        RunStatus.INTAKE.value
-        if command.command_kind is CommandKind.SUBMIT_REQUIREMENT
-        else RunStatus.CLARIFY.value
-    )
-    if run.status != allowed_status:
-        raise IllegalRunTransition(
-            f"{command.command_kind.value} is not valid from {run.status}"
-        )
     if run.version != command.expected_run_version:
         raise await run_conflict(
             session,
@@ -127,6 +118,15 @@ async def validate_command_base(
             "run requirement binding changed",
             current_run_version=run.version,
             current_requirement_version=current_requirement_version,
+        )
+    allowed_status = (
+        RunStatus.INTAKE.value
+        if command.command_kind is CommandKind.SUBMIT_REQUIREMENT
+        else RunStatus.CLARIFY.value
+    )
+    if run.status != allowed_status:
+        raise IllegalRunTransition(
+            f"{command.command_kind.value} is not valid from {run.status}"
         )
 
 

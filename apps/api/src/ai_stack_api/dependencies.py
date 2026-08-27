@@ -4,9 +4,24 @@ from typing import Annotated
 from fastapi import Depends, Header, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ai_stack_domain import ProjectRepository, RunRepository
+from ai_stack_agents import InputSanitizer, MockRequirementProvider, RequirementAnalyst
+from ai_stack_domain import (
+    CriticalFieldPolicy,
+    ProjectRepository,
+    RunRepository,
+    RunTransitionPolicy,
+)
+from ai_stack_orchestration import (
+    PhaseOneWorkflow,
+    PhaseOneWorkspaceProjector,
+    RequirementGraph,
+)
 from ai_stack_persistence import (
+    Database,
     InfrastructureHealth,
+    PostgresCheckpointStore,
+    SqlAlchemyPhaseOneContextReader,
+    SqlAlchemyPhaseOneUnitOfWork,
     SqlAlchemyProjectRepository,
     SqlAlchemyRunRepository,
 )
@@ -45,3 +60,42 @@ def run_repository(
 
 def health_probe(request: Request) -> InfrastructureHealth:
     return request.app.state.health
+
+
+def build_phase_one_workflow(
+    database: Database,
+    checkpoints: PostgresCheckpointStore,
+    *,
+    policy_version: str,
+) -> PhaseOneWorkflow:
+    sanitizer = InputSanitizer()
+    graph = RequirementGraph(
+        analyst=RequirementAnalyst(
+            provider=MockRequirementProvider(),
+            sanitizer=sanitizer,
+            critical_field_policy=CriticalFieldPolicy(
+                policy_version=policy_version
+            ),
+        ),
+        transition_policy=RunTransitionPolicy(),
+        checkpointer=checkpoints.checkpointer,
+    )
+    return PhaseOneWorkflow(
+        sanitizer=sanitizer,
+        unit_of_work=SqlAlchemyPhaseOneUnitOfWork(database),
+        graph=graph,
+        checkpoints=checkpoints,
+        context_reader=SqlAlchemyPhaseOneContextReader(database),
+        projector=PhaseOneWorkspaceProjector(),
+        policy_version=policy_version,
+    )
+
+
+def phase_one_workflow(request: Request) -> PhaseOneWorkflow:
+    workflow = request.app.state.phase_one_workflow
+    if workflow is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Phase 1 workflow is unavailable",
+        )
+    return workflow
