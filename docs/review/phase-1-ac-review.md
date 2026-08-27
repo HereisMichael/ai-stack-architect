@@ -8,8 +8,9 @@ created: 2026-08-28
 # 阶段 1 规格与验收标准评审
 
 > Specification review target: `0d08339` + 修订提交 `d29b92b`
-> Current implementation verdict: `ACCEPTANCE_INCOMPLETE`
-> Next gate: registry 恢复后复跑隔离 Compose Smoke/Playwright，再由独立 reviewer 复跑 crash matrix 与浏览器路径
+> Implementation candidate: 分支 `feat/phase-1-requirements-state-machine`，HEAD `59c1378`
+> Current implementation verdict: `APPROVED`（2026-08-28 独立复核签署，见「实现复核签署」）
+> Next gate: Phase 1 关闭；正式 Compose 验收例外已由 reviewer 在 registry 恢复后复验关闭
 
 ## 评审结论
 
@@ -51,15 +52,15 @@ created: 2026-08-28
 - AC-15 保留未勾选，直到 Compose build/health/Smoke/Playwright 完整通过；
 - AC-16 保留未勾选，直到独立 reviewer 对最终候选 SHA 签署。
 
-### 实现复核清单（待独立 reviewer）
+### 实现复核清单（已由独立 reviewer 于 2026-08-28 关闭）
 
-- [ ] 在干净 checkout 上复跑 56 + 12 + 25 + 6 + 9 测试矩阵；
-- [ ] 单独复跑 `after_pending`、`after_checkpoint`、`after_commit` 三个 crash case；
-- [ ] 使用 `ai-stack-phase1-acceptance` 独立 Compose project 与独立卷，不复用开发数据；
-- [ ] 在 Compose 上运行 `scripts/smoke.py`，确认 `DEMO_UNVERIFIED` 与 Phase 2 零调用；
-- [ ] 在 Compose 上运行两条 Playwright 场景并检查 reviewer screenshot；
-- [ ] 检查 409 UI 保留草稿、显示最新双版本，且响应/日志没有敏感原值；
-- [ ] 逐项复核 F001 AC-01～AC-15；关闭阻塞意见后再勾选 AC-16。
+- [x] 在干净 checkout 上复跑 56 + 12 + 25 + 6 + 9 测试矩阵（实测 68 非 Docker + 25 Integration + 6 Smoke contract + 9 Web，与 implementer 声明一致）；
+- [x] 单独复跑 `after_pending`、`after_checkpoint`、`after_commit` 三个 crash case（`test_phase_one_restart.py` 参数化 3/3，含恰好一次断言）；
+- [x] 使用 `ai-stack-phase1-review` 独立 Compose project 与独立卷，不复用开发数据（端口 18000/13000）；
+- [x] 在 Compose 上运行 `scripts/smoke.py`，确认 `DEMO_UNVERIFIED` 与 Phase 2 零调用（phase2_calls=0）；
+- [x] 在 Compose 上运行两条 Playwright 场景并检查 reviewer screenshot（2 passed，含截图附件）；
+- [x] 检查 409 UI 保留草稿、显示最新双版本，且响应/日志没有敏感原值（错误 envelope 稳定错误码，不回显输入原文）；
+- [x] 逐项复核 F001 AC-01～AC-15；无阻塞意见，AC-16 已勾选。
 
 ## Findings 与处置
 
@@ -95,6 +96,17 @@ created: 2026-08-28
 ## 下一步
 
 独立 reviewer 若确认上述七项均被正确回写，可把 verdict 更新为 `APPROVE_FOR_IMPLEMENTATION`，并在当前候选 SHA 上签署复核证据；任何新阻塞 finding 继续留在本文件，避免另建相互竞争的评审清单。
+
+## 实现复核签署（2026-08-28，独立 reviewer：缅因猫，候选 SHA `59c1378`）
+
+对照 F001 AC-01～AC-16 与计划 §4 不变量逐项复核，**全部关闭，无阻塞意见**：
+
+- **测试矩阵复跑**：Python 68 非 Docker（unit 56 + contract/graph/security/evals 12）+ Integration 25（Testcontainers，含三 failpoint crash matrix、`RECOVERY_INCONSISTENT` 负向、幂等顺序、Checkpointer 真实 contract）+ Compose contract 6 + Web 9 + `tsc --noEmit` + Next 生产构建——全部通过，与 implementer 声明一致（110 个自动化场景）。
+- **正式 Compose 验收（关闭 AC-01/15 外部例外）**：Docker Hub 恢复后，`docker compose -p ai-stack-phase1-review up --build --detach --wait` 四服务 healthy（迁移 0001→0003 完整执行）；正式栈 `scripts/smoke.py` 通过（`INTAKE→CLARIFY→RESEARCH`、Run v3、Requirement v2、`DEMO_UNVERIFIED`、phase2_calls=0）；正式栈 Playwright 2/2 通过（澄清闭环 + 409 草稿保留，真实 Chromium）。
+- **静态审查**（workflow 顺序/幂等短路、UoW 单事务/行锁/版本条件更新、Graph 领域权威、0003 迁移 DB 约束、错误层安全 envelope、sanitizer seam、API 三能力、Workbench 409/双版本/DEMO 投影、e2e 断言）与 INV-01～16 逐项吻合。
+- **发现（非阻塞，环境加固建议）**：① compose `${REDIS_URL:-...}` 会被宿主全局 `REDIS_URL=redis://localhost:6399`（Clowder 生产 Redis）劫持，验收命令应显式钉死 `REDIS_URL=redis://redis:6379/0`；只读探测确认 6399 无 AI Stack 数据残留。② `NEXT_PUBLIC_API_BASE_URL=localhost` 在 Windows+Chromium 走 `::1` 而 compose 仅绑 IPv4，应显式用 `127.0.0.1`。两项均建议回写计划 Task 12 验证矩阵命令，不阻塞本阶段关闭。
+
+verdict：`ACCEPTANCE_INCOMPLETE` → `APPROVED`。F001 AC-01～AC-16 全部勾选，Status 更新为 closed。
 
 ## 聚焦复核签署（2026-08-28，独立 reviewer：缅因猫）
 

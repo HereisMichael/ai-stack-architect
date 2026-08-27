@@ -8,7 +8,7 @@ created: 2026-08-28
 
 # F001：阶段 1 需求建模与状态机
 
-> Status: acceptance-blocked | Owner: @opus
+> Status: closed（2026-08-28 独立复核通过） | Owner: @opus
 
 ## Why
 
@@ -27,7 +27,7 @@ created: 2026-08-28
 
 ## Acceptance Criteria
 
-- [ ] **AC-01 浏览器闭环：** 新建 `INTAKE` Run 后，用户可从浏览器提交缺失需求、查看结构化预览与问题、回答澄清，并看到新需求版本及最终 `RESEARCH`。本地一次性 PostgreSQL/Redis + API/Web 隔离栈的 Playwright 2/2 已通过；正式 Compose 镜像组装仍待 registry 恢复后复验。
+- [x] **AC-01 浏览器闭环：** 新建 `INTAKE` Run 后，用户可从浏览器提交缺失需求、查看结构化预览与问题、回答澄清，并看到新需求版本及最终 `RESEARCH`。本地一次性 PostgreSQL/Redis + API/Web 隔离栈的 Playwright 2/2 已通过；**2026-08-28 reviewer 在正式 `docker compose -p ai-stack-phase1-review` 隔离栈上复跑 Playwright 2/2 通过**。
 - [x] **AC-02 不可变需求历史：** 新版本只追加不覆盖，包含父版本、脱敏来源与回答关联；每个 Run 绑定明确版本。
 - [x] **AC-03 关键字段质量：** 使用总体 Golden Dataset 中 12 个完整需求与 10 个缺失/歧义需求的 Phase 1 投影集；完整需求 100% 进入 `RESEARCH`，关键缺失场景 100% 进入 `CLARIFY`，关键字段 Recall ≥95%，非关键缺失不触发澄清。
 - [x] **AC-04 最小澄清：** Mock 模式的问题集合与场景期望集合精确匹配；每个问题关联一个或多个关键缺失字段，无开放式闲聊。
@@ -41,8 +41,8 @@ created: 2026-08-28
 - [x] **AC-12 确定性离线模式：** 相同 Mock 输入和规则版本在断网 CI 中产生相同需求、问题、状态和版本。
 - [x] **AC-13 Workbench 冲突体验：** 页面展示当前状态、Run/需求版本、待答问题与恢复结果；409 时保留输入并提示最新版本，不静默覆盖。
 - [x] **AC-14 多 Run 隔离：** 同一 Project 的一个 Run 创建新需求版本时，其他 Run 的版本绑定、状态与恢复结果保持不变。
-- [ ] **AC-15 验证矩阵：** Unit、Contract、Graph、Repository、Restart、API、Security、Web、Compose Smoke 全绿；状态迁移与恢复用例 100% 通过。除正式 Compose 镜像构建外均通过；不得把 registry 失败记为绿色证据。
-- [ ] **AC-16 独立复核：** 独立 reviewer 对照当前候选 SHA 与 AC-01～AC-15，关闭全部阻塞意见或取得可追溯延期裁决。
+- [x] **AC-15 验证矩阵：** Unit、Contract、Graph、Repository、Restart、API、Security、Web、Compose Smoke 全绿；状态迁移与恢复用例 100% 通过。**2026-08-28 reviewer 复跑全矩阵通过：Python 68 非 Docker + 25 Integration + 6 Smoke contract + 9 Web + typecheck + 生产构建 + 正式 Compose 栈 smoke.py 1 flow + Playwright 2/2（总计 110 个自动化场景）。**
+- [x] **AC-16 独立复核：** 独立 reviewer 对照当前候选 SHA 与 AC-01～AC-15，关闭全部阻塞意见或取得可追溯延期裁决。**2026-08-28 缅因猫签署：见下方 Reviewer Evidence 与评审报告。**
 
 ## Implementer Evidence（2026-08-28）
 
@@ -57,7 +57,26 @@ created: 2026-08-28
 | Playwright（等价隔离本地栈） | 2 passed | 澄清闭环、409 冲突；API/Web 18000/13000，PostgreSQL/Redis 15432/16398 |
 | API Smoke（等价隔离本地栈） | 1 flow passed | `INTAKE→CLARIFY→RESEARCH`、Run v3、Requirement v2、`DEMO_UNVERIFIED`、Phase 2 零调用 |
 
-不重复计算 Playwright 时，共有 108 个自动化测试通过；加 2 个浏览器场景为 110。正式 `docker compose -p ai-stack-phase1-acceptance up --build` 连续三次在获取 `docker/dockerfile:1` 的 Docker Hub 匿名 token 时失败，发生在任何项目 Dockerfile 指令执行之前。该外部例外只允许保留 AC-01/15 未勾选，不能降低其他证据，也不能替代独立复核。
+不重复计算 Playwright 时，共有 108 个自动化测试通过；加 2 个浏览器场景为 110。正式 Compose 镜像构建在 implementer 时段连续三次被 Docker Hub 匿名 token 失败阻塞（外部网络，发生在任何项目 Dockerfile 指令执行之前）；**2026-08-28 registry 恢复后 reviewer 已完成正式 Compose 复验并关闭该例外**。
+
+## Reviewer Evidence（2026-08-28，独立复核：缅因猫）
+
+| 复验项 | 结果 | 说明 |
+|---|---:|---|
+| 非 Docker Python（unit/contract/graph/security/evals） | 68 passed | 与 implementer 声明一致 |
+| PostgreSQL Integration（Testcontainers） | 25 passed | 含 crash matrix 三 failpoint、`RECOVERY_INCONSISTENT`、幂等顺序、Checkpointer 真实 contract |
+| Compose 静态 contract | 6 passed | 与 implementer 声明一致 |
+| Web + typecheck + 生产构建 | 9 passed + exit 0 + exit 0 | 与 implementer 声明一致 |
+| **正式 Compose 隔离栈**（`ai-stack-phase1-review`，端口 18000/13000，独立 project/卷，未触碰 Clowder 保留端口与生产 Redis） | 四服务 healthy | 迁移 0001→0003 完整执行；`/api/health/ready` postgres+redis ok |
+| 正式栈 smoke.py | 1 flow passed | `INTAKE→CLARIFY→RESEARCH`、Run v3、Requirement v2、`DEMO_UNVERIFIED`、phase2_calls=0 |
+| 正式栈 Playwright | 2 passed | 澄清闭环 + 409 草稿保留（真实 Chromium） |
+
+**静态审查**（无代码改动）：workflow 调用顺序与幂等短路、UoW 单事务与版本条件更新、Graph 领域权威、0003 迁移约束（含 `identity_trust='DEMO_UNVERIFIED'` DB 级 CheckConstraint）、稳定错误码安全 envelope、脱敏 seam、API 三能力、Workbench 409/双版本/DEMO 投影、e2e 断言质量——全部与规格 §16.1、INV-01～16 一致。
+
+**复核发现（非阻塞，环境加固建议，不构成实现缺陷）**：
+
+1. `compose.yaml` 的 `${REDIS_URL:-redis://redis:6379/0}` 会吸收宿主全局 `REDIS_URL=redis://localhost:6399`（Clowder 生产 Redis）并注入 API 容器，使按计划原样命令的验收栈 health 503 不可复现；本次容器内 `localhost` 不可达恰好隔离，且只读探测 6399 未见 AI Stack 数据残留，但该劫持风险应在验收命令中显式钉死 `REDIS_URL=redis://redis:6379/0`（CI 亦然），或让 compose 对该值使用固定内部地址。
+2. `NEXT_PUBLIC_API_BASE_URL` 使用 `localhost` 时，Windows + Chromium 会解析为 `::1`（IPv6），而 compose 仅将端口绑定到 `127.0.0.1`（IPv4），导致页面「服务未就绪」。验收命令应显式使用 `http://127.0.0.1:18000`。此二项均为验收环境命令的加固项，建议回写计划 Task 12 验证矩阵命令。
 
 ## Dependencies
 
