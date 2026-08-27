@@ -32,7 +32,7 @@ services:
       ALEMBIC_DATABASE_URL: ${ALEMBIC_DATABASE_URL:-postgresql+psycopg://architect:architect@postgres:5432/architect}
       CHECKPOINT_DATABASE_URL: ${CHECKPOINT_DATABASE_URL:-postgresql://architect:architect@postgres:5432/architect}
       LANGGRAPH_STRICT_MSGPACK: "true"
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      REDIS_URL: redis://redis:6379/0
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
