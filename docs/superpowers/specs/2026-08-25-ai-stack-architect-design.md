@@ -526,7 +526,7 @@ pgvector 保存知识分块向量。Redis 用于短期缓存、SSE 事件分发�
 #### 16.1.1 评审状态与范围依据
 
 > 目标确认日期：2026-08-28
-> 当前状态：`AWAITING_FOCUSED_REVIEW`
+> 当前状态：`FOCUSED_REVIEW_PASSED`（独立复核签署见 [phase-1-ac-review.md](../../review/phase-1-ac-review.md)），可创建 worktree 开工
 > 强制输入：[阶段 1 前置项](../../review/phase-1-preconditions.md)
 > 验收真相源：[F001](../../features/F001-phase-1-requirements-state-machine.md)
 > 实施计划：[Phase 1 Requirement Modeling and State Machine Implementation Plan](../plans/2026-08-25-ai-stack-architect-phase-1-requirements-state-machine.md)

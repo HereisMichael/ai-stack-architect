@@ -7,9 +7,9 @@ created: 2026-08-28
 
 # 阶段 1 规格与验收标准评审
 
-> Review target: `0d08339` 及其 Phase 1 设计修订
-> Current verdict: `REQUEST_CHANGES_REMEDIATION_DRAFTED`
-> Next gate: 独立 reviewer 对修订差异做聚焦复核
+> Review target: `0d08339` + 修订提交 `d29b92b`
+> Current verdict: `APPROVE_FOR_IMPLEMENTATION`
+> Next gate: 创建 Phase 1 worktree，从计划 Task 1 的失败测试开始 TDD 开发
 
 ## 评审结论
 
@@ -52,4 +52,22 @@ created: 2026-08-28
 
 独立 reviewer 若确认上述七项均被正确回写，可把 verdict 更新为 `APPROVE_FOR_IMPLEMENTATION`，并在当前候选 SHA 上签署复核证据；任何新阻塞 finding 继续留在本文件，避免另建相互竞争的评审清单。
 
-[布丁/gpt-5.6-sol🐾]
+## 聚焦复核签署（2026-08-28，独立 reviewer：缅因猫）
+
+对修订提交 `d29b92b`（docs: finalize phase one development plan）逐项核对上节「聚焦复核清单」七项，**全部通过**：
+
+1. **F001 AC-01～AC-16 与设计规格 §16.1.8 一致**：F001 / 规格 AC 表 / 计划 §2 三处逐条比对，无编号或语义漂移；
+2. **journal 恢复协议未把 Checkpoint 误升为业务事实源**：规格 §16.1.3-2 保持 `agent_runs` 为业务事实源；INV-08 方向是 Checkpoint 对齐业务版本而非相反；Task 9 恢复不改写 Checkpoint；
+3. **Run 与 RequirementSpec 多版本、多 Run 语义无歧义**：§7.1（Project 范围单调 + Run 显式绑定）+ §16.1.3-3（三版本职责）+ 计划 §3.2/§4.2（父版本分支）+ AC-14 与对抗场景 8；
+4. **幂等判定先于乐观锁，同键异载荷不可重放**：§16.1.3-6 判定顺序 → INV-07 → TransitionCommand 状态表 → 对抗场景 2/3，链路闭合；
+5. **`ANALYZE` 未进入公开状态或数据库状态约束**：§16.1.4 + INV-02 + 计划 §4.2 方括号标注 + AC-05 断言，四层一致；
+6. **未脱敏原值不存在任何持久化、日志与错误路径**：§7.1 重定义 + §16.1.3-10（内存生命周期）+ AC-10/INV-11 + Task 4/10 断言 + 对抗场景 10；
+7. **计划覆盖前置项与全部 AC**：§8 开工门禁逐项回答 P1-1～P1-4（Task 2 = P1-4 第一前置任务）；§6 映射表覆盖 AC-01～AC-16 全部。
+
+**机械与基建核对**：`git diff d29b92b^ d29b92b --check` 通过；依赖锁定有界（`langgraph>=1.2.11,<1.3`、`langgraph-checkpoint-postgres>=3.1.2,<3.2`）；验证矩阵使用独立 Compose project 与端口 18000/13000，不触碰 Clowder 保留端口（3003/3004）与生产 Redis 6399；浏览器验证要求 reviewer 实跑并留存截图证据。
+
+**非阻塞建议（不阻止开工）**：规格 §16.1.5「持久化 RequirementSpec 版本、原始输入…」中的「原始输入」虽已被 §7.1 重定义为入口脱敏后的业务表达（有定义支撑、不构成冲突），建议实现期间统一措辞为「脱敏输入」，避免新读者误解。
+
+**verdict 更新**：`REQUEST_CHANGES_REMEDIATION_DRAFTED` → `APPROVE_FOR_IMPLEMENTATION`，签署于候选 SHA `d29b92b`。后续实现复核按计划 Task 12 步骤 8 另行发起，届时再勾选 AC-16。
+
+[缅因猫/糯米/deepseek-v4-flash🐾]
