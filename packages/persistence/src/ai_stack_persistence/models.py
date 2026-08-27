@@ -45,6 +45,21 @@ class AgentRunRow(Base):
             ["projects.project_id", "projects.tenant_id"],
             name="fk_agent_runs_project_tenant",
         ),
+        ForeignKeyConstraint(
+            ["requirement_version_id", "tenant_id", "project_id"],
+            [
+                "requirement_versions.requirement_version_id",
+                "requirement_versions.tenant_id",
+                "requirement_versions.project_id",
+            ],
+            name="fk_agent_runs_requirement_tenant_project",
+        ),
+        UniqueConstraint(
+            "run_id",
+            "project_id",
+            "tenant_id",
+            name="uq_agent_runs_run_project_tenant",
+        ),
         CheckConstraint(
             "status IN ('INTAKE','CLARIFY','RESEARCH','SIZE','DESIGN','VALIDATE',"
             "'HUMAN_REVIEW','DELIVERED','PARTIAL','BLOCKED','REJECTED')",
@@ -57,5 +72,26 @@ class AgentRunRow(Base):
     tenant_id: Mapped[str] = mapped_column(String(128), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     version: Mapped[int] = mapped_column(Integer, nullable=False)
+    requirement_version_id: Mapped[UUID | None] = mapped_column(PG_UUID(as_uuid=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+from .phase_one_models import (  # noqa: E402
+    ClarificationAnswerRow,
+    ClarifyingQuestionRow,
+    RequirementVersionRow,
+    RunErrorRow,
+    TransitionCommandRow,
+)
+
+__all__ = [
+    "AgentRunRow",
+    "Base",
+    "ClarificationAnswerRow",
+    "ClarifyingQuestionRow",
+    "ProjectRow",
+    "RequirementVersionRow",
+    "RunErrorRow",
+    "TransitionCommandRow",
+]
