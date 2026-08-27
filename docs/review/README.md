@@ -1,3 +1,10 @@
+---
+feature_ids: []
+topics: [architecture-review]
+doc_kind: index
+created: 2026-08-26
+---
+
 # 架构评审修正清单
 
 > 评审日期：2026-08-26
@@ -17,6 +24,7 @@
 | [phase-0-adjudicated-changes.md](./phase-0-adjudicated-changes.md) | Qoder 发现经研发与产品复核后的执行裁决 | 阶段 0 收尾的执行真相源 |
 | [phase-0-fixes.md](./phase-0-fixes.md) | 阶段 0 修正项（P0-1～P0-8）与实施状态 | 阻塞项已实施；P0-2/P0-4 非阻塞延期 |
 | [phase-1-preconditions.md](./phase-1-preconditions.md) | 阶段 1 开工前必须解决的设计前置项 | 写入阶段 1 计划，不修改当前代码 |
+| [phase-1-ac-review.md](./phase-1-ac-review.md) | 阶段 1 规格与验收标准双评审合流 | 修订已起草，等待聚焦复核 |
 
 ## 执行约定
 

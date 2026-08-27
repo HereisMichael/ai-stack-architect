@@ -1,7 +1,15 @@
+---
+feature_ids: [F001]
+topics: [phase-1, prerequisites, persistence]
+doc_kind: review
+created: 2026-08-26
+---
+
 # 阶段 1 前置项（写入阶段 1 计划，不在当前分支改代码）
 
 > 用途：阶段 1 计划（`2026-08-25-ai-stack-architect-phase-1-requirements-state-machine.md`）编写时的强制输入。
 > 依据：设计规格 §11（乐观锁）、§12（`agent_runs` 与 `checkpoints` 并存）、§13.3（安全边界）。
+> 处置：已写入设计规格 §16.1、F001 与阶段 1 实施计划，等待独立聚焦复核后解除开工门禁。
 
 ## P1-1（🟡 中）状态迁移端口与乐观锁设计必须先于编码定稿
 

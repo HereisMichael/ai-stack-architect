@@ -1,7 +1,14 @@
+---
+feature_ids: [F001]
+topics: [ai-stack, architecture, phase-1]
+doc_kind: spec
+created: 2026-08-25
+---
+
 # AI Stack Architect 设计规格
 
 > 日期：2026-08-25  
-> 状态：总体设计已确认；阶段 0 已关闭；阶段 1 目标已由 co-creator 确认，等待独立智能体评审
+> 状态：总体设计已确认；阶段 0 已关闭；阶段 1 已按独立评审修订，等待聚焦复核后开工
 > 目标周期：4–6 周  
 > 目标岗位：AI 解决方案架构师 / 售前 SA
 
@@ -227,7 +234,7 @@ Validation Engine 是普通代码和规则集合，不是 Agent。它执行五�
 
 关键字段：
 
-- `project_id`、`version`；
+- `requirement_version_id`、`project_id`、`version`、`parent_version_id`；
 - `business_scenario`、`user_count`、`peak_concurrency`；
 - `latency_slo_ms`、`availability_target`；
 - `model_preferences`、`min_context_tokens`；
@@ -236,7 +243,14 @@ Validation Engine 是普通代码和规则集合，不是 Agent。它执行五�
 - `deployment_constraints`、`domestic_stack_required`；
 - `budget_range`、`budget_period`；
 - `hard_constraints[]`、`soft_preferences[]`；
-- `assumptions[]`、`missing_critical_fields[]`、`clarifying_questions[]`。
+- `assumptions[]`、`missing_critical_fields[]`、`clarifying_questions[]`；
+- `redacted_source_input`、`source_kind`、`created_at`。
+
+`RequirementSpec.version` 是 **Project 范围内单调递增**的需求版本序列。`AgentRun` 创建时的 `requirement_version_id` 为空，成功的原始需求/澄清命令才显式更新该 Run 的绑定；同一 Project 的另一个 Run 即使创建了后续需求版本，也不能改变既有 Run 已绑定的输入。结构化字段只有在用户输入或澄清回答中有依据时才视为事实；模型推断只能进入 `assumptions[]`，不得用来填平关键缺失字段。
+
+`ClarifyingQuestion` 至少包含稳定的 `question_id`、产生它的 `requirement_version_id`、关联的 `missing_field_keys[]`、问题文本和 `decision_impact`。`ClarificationAnswer` 至少包含稳定的 `answer_id`、`question_id`、`run_id`、作为提交基线的 `base_requirement_version`、脱敏后的回答内容、命令 ID 和 `identity_trust=DEMO_UNVERIFIED`。
+
+本规格中的“原始输入”专指**经过入口敏感信息检测与脱敏后的原始业务表达**。逐字节的未脱敏请求正文不得进入 PostgreSQL、LangGraph Checkpoint、日志、Trace 或错误响应；阶段 1 不建设未脱敏原文仓库。
 
 ### 7.2 EvidenceBundle
 
@@ -358,10 +372,12 @@ stateDiagram-v2
 
 | 方法 | 路径 | 作用 |
 |---|---|---|
-| `POST` | `/api/projects` | 创建项目和初始需求 |
+| `POST` | `/api/projects` | 创建项目 |
 | `GET` | `/api/projects/{project_id}` | 获取项目摘要和最新产物 |
 | `POST` | `/api/projects/{project_id}/runs` | 启动一次架构分析 |
 | `GET` | `/api/runs/{run_id}` | 获取状态、节点和预算 |
+| `POST` | `/api/runs/{run_id}/requirements` | 提交初始需求并执行 Phase 1 分析 |
+| `GET` | `/api/runs/{run_id}/workspace` | 获取当前需求、待答问题、双版本和最近错误 |
 | `GET` | `/api/runs/{run_id}/events` | SSE 推送节点、Token 和中间产物事件 |
 | `POST` | `/api/runs/{run_id}/resume` | 提交澄清回答并恢复 |
 | `POST` | `/api/runs/{run_id}/approvals` | 批准、编辑或驳回 |
@@ -370,7 +386,7 @@ stateDiagram-v2
 | `POST` | `/api/evals/runs` | 启动 Benchmark |
 | `GET` | `/api/evals/runs/{eval_run_id}` | 获取指标和回归对比 |
 
-所有修改接口要求乐观锁版本号，避免用户编辑与 Agent 重算互相覆盖。
+所有修改既有 Phase 1 状态的命令要求 Run 乐观锁版本；澄清命令同时要求需求基线版本，并按 §16.1.3 的幂等顺序判定，避免用户编辑与 Agent 重算互相覆盖。创建 Project/Run 没有可供校验的既有对象版本，不伪造 `expected_version`。
 
 ## 12. 数据存储
 
@@ -378,8 +394,11 @@ PostgreSQL 保存：
 
 - `projects`：项目和租户；
 - `requirement_versions`：需求版本；
+- `clarifying_questions`、`clarification_answers`：稳定问题、脱敏回答和演示身份来源；
 - `agent_runs`：运行状态和预算；
 - `checkpoints`：LangGraph 检查点；
+- `transition_commands`：跨 Checkpoint/业务事务的幂等转换 journal；
+- `run_errors`：脱敏的结构化运行/恢复错误；
 - `evidence_snapshots`、`evidence_items`：证据快照；
 - `artifact_versions`：容量、方案、校验和报告版本；
 - `approvals`：批准、编辑、驳回和意见；
@@ -507,8 +526,10 @@ pgvector 保存知识分块向量。Redis 用于短期缓存、SSE 事件分发�
 #### 16.1.1 评审状态与范围依据
 
 > 目标确认日期：2026-08-28
-> 当前状态：`AWAITING_INDEPENDENT_AGENT_REVIEW`
+> 当前状态：`AWAITING_FOCUSED_REVIEW`
 > 强制输入：[阶段 1 前置项](../../review/phase-1-preconditions.md)
+> 验收真相源：[F001](../../features/F001-phase-1-requirements-state-machine.md)
+> 实施计划：[Phase 1 Requirement Modeling and State Machine Implementation Plan](../plans/2026-08-25-ai-stack-architect-phase-1-requirements-state-machine.md)
 
 阶段 1 的交付边界是：用户输入业务需求后，系统形成版本化 `RequirementSpec`；若存在会改变架构结论的关键缺失条件，则进入 `CLARIFY` 并持久化检查点；用户补充后恢复运行；需求完整时进入 `RESEARCH`，但**不在阶段 1 执行真实检索**。
 
@@ -528,14 +549,16 @@ pgvector 保存知识分块向量。Redis 用于短期缓存、SSE 事件分发�
 #### 16.1.3 已确认的架构决策
 
 1. **状态权威：** 领域层的合法迁移表是业务状态规则的唯一权威；LangGraph 消费该规则并负责执行，不维护第二套相互竞争的合法迁移定义。
-2. **双事实职责：** `agent_runs` 是业务状态、运行版本与预算的事实源；LangGraph `checkpoints` 是节点执行上下文和恢复位置的事实源。恢复时两者必须指向同一 Run 版本；不一致时 Fail-Closed，不静默选择任一方覆盖另一方。
-3. **乐观锁：** 所有阶段 1 修改操作携带 `expected_version`。成功修改后版本递增；过期版本返回 `409 Conflict` 和当前版本，不执行覆盖写入。
+2. **一致性协议：** `agent_runs` 是业务状态、运行版本、需求版本绑定与预算的事实源；LangGraph `checkpoints` 是节点执行上下文和恢复位置的事实源。两者不共享事务时，由持久化 Transition Command journal 桥接：命令先以 `PENDING` 记录基线版本，Checkpoint 持久化完成后进入 `CHECKPOINTED`，业务 Unit of Work 原子写入答案、需求版本、Run 状态/版本和命令结果后进入 `COMMITTED`。已提交状态下，Checkpoint 元数据中的 `target_run_version` 必须等于 `agent_runs.version`；版本差异只有在存在唯一、可校验的未终结 Transition Command 时才允许恢复。没有对应命令的差异返回 `RECOVERY_INCONSISTENT`、记录人工排查事件并拒绝继续，不自动改写任一事实源，也不自动迁移为 `BLOCKED`。
+3. **版本作用域：** `Project.version` 只保护项目元数据修改；`AgentRun.version` 保护 Run 命令，客户端字段名为 `expected_run_version`；`RequirementSpec.version` 是 Project 范围的需求序列，澄清命令同时携带 `base_requirement_version`。成功提交新业务结果后 Run 版本递增；过期 Run 或需求基线返回 `409 Conflict` 和当前两个版本，不执行覆盖写入。每个 Run 独立绑定自己的 `requirement_version_id`。
 4. **需求历史：** `RequirementSpec` 采用追加版本，不原地覆盖。澄清答案与生成它的新需求版本建立明确关联。
 5. **模型策略：** 默认使用确定性 Mock Provider，保证离线运行和自动测试；通过 OpenAI-compatible Model Gateway 可选接入真实模型。模型负责语义提取，不决定业务状态迁移。
-6. **恢复策略：** 重复提交相同答案或重复请求恢复必须幂等，不得重复创建需求版本或重复推进状态。
+6. **幂等策略：** 所有 Phase 1 命令携带客户端生成的稳定 `command_id`。服务端先按 `(tenant_id, run_id, command_id)` 查询：同键同规范化载荷返回既有结果且不增版；同键不同载荷返回 `409 IDEMPOTENCY_KEY_REUSED`；仅在没有命中幂等记录时校验 Run/需求基线版本。网络重试不得重复创建需求版本或重复推进状态。
 7. **前端同步：** 阶段 1 使用普通状态查询满足真实消费者，不提前引入 SSE；SSE 留在阶段 5 的运行时间线范围。
 8. **身份边界：** 本地演示继续使用客户端自报的 `X-Tenant-ID`，但人工澄清记录必须带“演示身份”标记，不将其描述为可信操作者或正式审计身份。
 9. **持久化映射：** 在保存 `RequirementSpec` 前完成领域对象与 ORM 行的显式字段映射，禁止继续使用 `**model_dump()` 将大型领域契约直接展开为数据库参数。
+10. **输入安全：** 敏感信息检测与脱敏发生在模型、Journal、Checkpoint 和业务持久化之前。系统只保存 `redacted_source_input`、无原值的检测摘要和规范化载荷指纹；未脱敏原文只存在于当前请求内存生命周期。
+11. **关键性判定：** `CriticalFieldPolicy` 是是否进入 `CLARIFY` 的确定性权威。规则由字段、适用条件和决策影响组成，允许“始终关键”和场景条件关键，不把全部 RequirementSpec 字段粗暴设为全局必填。模型只提取事实和候选缺失项；领域策略计算最终 `missing_critical_fields` 与标准问题集合。
 
 #### 16.1.4 阶段 1 受控流程
 
@@ -552,13 +575,15 @@ stateDiagram-v2
 
 `ANALYZE` 是 LangGraph 内部节点，不新增为公开 `RunStatus`。公开业务状态仍使用 `INTAKE`、`CLARIFY`、`RESEARCH`，避免把瞬时实现步骤固化成持久化业务状态。
 
+模型输出 Schema 修复失败时，Run 保持最后一个已提交的公开状态且版本不变；`ANALYZE` 不能出现在 API、数据库或 Workbench 的 `RunStatus` 中。提交澄清回答与恢复 Run 是同一个幂等业务命令，不暴露“先保存回答、再单独恢复”的两步接口。
+
 #### 16.1.5 模块目标
 
 ##### RequirementSpec
 
 - 覆盖业务场景、用户规模、峰值并发、延迟 SLO、可用性、模型与上下文偏好、知识规模、查询量、数据分类与驻留、部署边界、国产化要求、预算范围与周期；
 - 显式区分 `hard_constraints`、`soft_preferences`、`assumptions`、`missing_critical_fields` 和 `clarifying_questions`；
-- 每个版本不可变，能够追溯原始输入与澄清答案；
+- 每个版本不可变，能够追溯脱敏后的原始输入与澄清答案；
 - 禁止跨模块传递无约束自由字典。
 
 ##### Requirement Analyst
@@ -579,17 +604,19 @@ stateDiagram-v2
 
 ##### 持久化与仓储端口
 
-- 为 Run 增加带 `expected_version` 的状态更新端口，并定义版本冲突领域异常；
+- 提供一个以 Transition Command 为输入的深层 Unit of Work interface，隐藏命令 Journal、乐观锁、追加需求版本、Run 绑定和提交结果的写入顺序；
+- 为 Run 增加带 `expected_run_version` 的状态更新能力，并定义 Run/需求版本冲突领域异常；
 - 持久化 `RequirementSpec` 版本、原始输入、澄清问题与回答关联；
 - 接入 PostgreSQL LangGraph Checkpointer；
-- 明确 `agent_runs` 与 `checkpoints` 的一致性检查及失败路径；
+- 持久化 Transition Command journal，落实 `PENDING → CHECKPOINTED → COMMITTED | FAILED` 生命周期及恢复路径；
+- 明确 `agent_runs`、Transition Command 与 `checkpoints` 的一致性检查及失败路径；
 - 为 Project、AgentRun 和 RequirementSpec 建立显式领域/ORM 映射及字段级测试。
 
 ##### API 与 Workbench
 
-- 提供提交原始需求、读取当前需求版本、读取待回答问题、提交澄清答案、恢复 Run 和读取 Run 状态的业务能力；
+- 提供提交原始需求、读取 Phase 1 工作区、提交澄清答案并恢复 Run 三个业务能力；澄清回答与恢复不得拆成两个客户端命令；
 - 具体 URL 与请求模型在阶段 1 实施计划中按真实消费者定稿，不为不存在的消费者预埋同义接口；
-- Workbench 展示自然语言输入、结构化需求预览、缺失字段、澄清问题、回答表单、公开状态轨迹和当前版本；
+- Workbench 展示自然语言输入、结构化需求预览、缺失字段、澄清问题、回答表单、当前公开状态、当前 Run/需求版本和恢复结果；完整持久化状态时间线仍属于阶段 5；
 - 版本冲突时展示最新版本并引导刷新，不静默重试覆盖用户输入。
 
 #### 16.1.6 错误与安全语义
@@ -599,9 +626,9 @@ stateDiagram-v2
 | 模型输出不符合 Schema | Run 不推进；记录结构化错误；允许受限重试 |
 | 缺少关键字段 | 保存检查点并进入 `CLARIFY` |
 | 非法状态迁移 | 领域层拒绝，数据库不写入，API 返回冲突语义 |
-| `expected_version` 过期 | 返回 `409 Conflict` 与最新版本，不覆盖数据 |
+| `expected_run_version` 或 `base_requirement_version` 过期 | 返回 `409 Conflict` 与最新 Run/需求版本，不覆盖数据 |
 | Checkpoint 缺失 | 标记为不可恢复错误，不伪造恢复成功 |
-| Run 与 Checkpoint 版本不一致 | Fail-Closed，并记录需要人工排查的恢复错误 |
+| Run 与 Checkpoint 版本不一致 | 有唯一未终结 Transition Command 时按 journal 恢复；否则返回 `RECOVERY_INCONSISTENT`，记录人工排查错误且不改写事实源 |
 | 重复答案或重复恢复 | 返回已有结果，不创建重复版本、不二次推进 |
 | 跨租户访问 | 延续阶段 0 的租户隔离语义，对外返回 404 |
 | 人工澄清身份 | 明确记录为演示身份，不声称生产级审计可信度 |
@@ -612,26 +639,36 @@ stateDiagram-v2
 |---|---|
 | Domain Unit | RequirementSpec 校验、合法/非法迁移、版本递增、冲突异常、关键缺失判断 |
 | Analyst Contract | 完整提取、缺失提取、最小澄清、Schema 错误、Mock/真实适配器契约一致性 |
-| Graph | `INTAKE→CLARIFY`、回答后恢复、完整需求进入 `RESEARCH`、重复恢复幂等、重试上限 |
-| Repository Integration | 显式映射、需求版本历史、乐观锁冲突、跨租户隔离、Run/Checkpoint 一致性 |
-| Restart Integration | 持久化检查点后重建应用进程，能够从同一 Run 恢复 |
+| Graph | `INTAKE→CLARIFY`、回答后恢复、完整需求进入 `RESEARCH`、内部 `ANALYZE` 不泄露、重复恢复幂等、Schema 修复最多 1 次 |
+| Repository Integration | 显式映射、Project 范围需求历史、多 Run 版本绑定、命令 journal、乐观锁与幂等判定顺序、跨租户隔离、Run/Checkpoint 一致性 |
+| Restart Integration | 在 journal、Checkpoint 与业务提交边界分别注入崩溃，重建进程后恢复同一命令且只提交一次；无 journal 的不一致 Fail-Closed |
 | API | 修改请求版本保护、409 响应、非法迁移、缺失 Checkpoint、404 租户边界 |
-| Web | 需求录入、结构化预览、澄清回答、状态轨迹、版本冲突提示 |
+| Security | API Key、邮箱、身份证类输入经过模型、journal、Checkpoint、数据库、日志和错误响应后均无原始敏感值；澄清记录标记 `DEMO_UNVERIFIED` |
+| Web | 需求录入、结构化预览、澄清回答、当前状态与双版本、恢复结果、版本冲突提示 |
 | Compose Smoke | 浏览器/API 完成“输入需求→澄清→恢复→进入 RESEARCH”闭环 |
 
 #### 16.1.8 阶段 1 关闭条件
 
-- 用户能够从浏览器完成“输入需求—回答澄清—恢复运行”的完整闭环；
-- `RequirementSpec` 具有严格 Schema、不可变版本和持久化历史；
-- 缺少关键字段时必定进入 `CLARIFY`，需求完整时进入 `RESEARCH`；
-- 阶段 1 进入 `RESEARCH` 后停止，不执行阶段 2 的检索；
-- 应用进程重启后能够从持久化检查点恢复；
-- 重复回答与重复恢复不产生重复版本或重复状态推进；
-- 过期版本修改必定失败，非法状态迁移无法落库；
-- Run 与 Checkpoint 不一致时 Fail-Closed；
-- Mock 模式下全流程可离线、确定性运行；
-- Unit、Contract、Graph、Integration、Web 与 Compose Smoke 验证全部通过；
-- 独立智能体完成规格与实现复核，所有阶段 1 阻塞意见关闭或经人工裁决明确延期。
+以下 AC 是阶段 1 的可执行验收契约；“测试全绿”不能替代逐条证据。
+
+| AC | Given / When / Then | 证据 |
+|---|---|---|
+| AC-01 浏览器闭环 | Given 新建的 `INTAKE` Run；When 用户提交缺失需求、回答澄清；Then Workbench 依次展示结构化预览、`CLARIFY`、新需求版本、恢复结果与最终 `RESEARCH` | Playwright + 隔离 Compose Smoke |
+| AC-02 不可变需求历史 | Given Project 已有需求版本；When 原始输入或澄清生成后续版本；Then 旧行不更新，新版本具有父版本、脱敏来源与回答关联，Run 绑定明确版本 | Domain Unit + Repository Integration |
+| AC-03 关键字段质量 | Given §15.3 中 12 个完整需求与 10 个缺失/歧义需求的 Phase 1 投影集；When Mock Analyst 与 `CriticalFieldPolicy` 运行；Then 完整需求 100% 进入 `RESEARCH`，关键缺失场景 100% 进入 `CLARIFY`，关键字段 Recall ≥95%，非关键缺失不触发澄清 | 版本化离线 Eval 报告 |
+| AC-04 最小澄清 | Given 每个缺失场景的期望字段与问题 ID；When 生成澄清问题；Then 问题集合与期望集合精确匹配，每个问题都能追溯一个或多个关键缺失字段，无开放式闲聊 | Analyst Contract |
+| AC-05 Schema 失败零推进 | Given Provider 连续返回非法 Schema；When 系统执行一次定向修复仍失败；Then Run 保持最后公开状态和版本、没有新 RequirementSpec、命令进入明确失败结果，API/数据库不出现 `ANALYZE` | Analyst Contract + Graph + API |
+| AC-06 崩溃恢复恰好一次 | Given 同一 Transition Command；When 分别在 journal 写入后、Checkpoint 后、业务提交后注入崩溃并重建进程；Then 命令恢复或重放后只产生一个答案、一个需求版本和一次 Run 推进 | Restart Integration |
+| AC-07 幂等与乐观锁 | Given 已处理命令及并发旧版本；When 同键同载荷、同键异载荷、过期 Run/需求基线分别提交；Then 依次返回既有结果、`IDEMPOTENCY_KEY_REUSED`、含最新双版本的 `409`，均不重复写入 | API + Repository Integration |
+| AC-08 状态与租户边界 | Given 非法迁移或其他租户 ID；When 调用 Phase 1 读写能力；Then 非法迁移零写入，跨租户统一 404，领域迁移表仍是唯一权威 | Domain Unit + API + Repository Integration |
+| AC-09 异常不一致 Fail-Closed | Given Run/Checkpoint 版本不一致且没有唯一未终结命令；When 请求读取恢复能力；Then 返回 `RECOVERY_INCONSISTENT`、记录人工排查事件、不改写 Run 或 Checkpoint | Restart Integration 负向用例 |
+| AC-10 输入与身份安全 | Given 含 API Key、邮箱、身份证类数据的需求或回答；When 完成成功或失败路径；Then 送入模型的文本以及后续 journal、Checkpoint、数据库、日志与错误响应均无原始敏感值，澄清记录为 `DEMO_UNVERIFIED` | Security Contract + Repository Integration |
+| AC-11 阶段边界 | Given 完整需求；When Run 进入 `RESEARCH`；Then 流程停止，不调用检索、容量、方案或报告模块 | Graph spy/negative test |
+| AC-12 确定性离线模式 | Given 相同 Mock 输入与固定规则版本；When 在断网 CI 中重复执行；Then 结构化需求、问题集合、状态和版本完全相同 | Contract + CI |
+| AC-13 Workbench 冲突体验 | Given 当前状态/双版本和一次 409；When 用户查看并提交旧表单；Then 页面展示当前状态、Run/需求版本、待答问题和最新版本提示，保留用户输入且不静默覆盖 | Component + Playwright |
+| AC-14 多 Run 隔离 | Given 同一 Project 的两个 Run 绑定不同需求版本；When 其中一个 Run 产生新版本；Then 另一个 Run 的绑定、状态和恢复结果不变 | Repository + Graph Integration |
+| AC-15 验证矩阵 | Given 当前候选提交；When 运行 Unit、Contract、Graph、Repository、Restart、API、Security、Web、Compose Smoke；Then 全部通过，状态迁移与恢复用例 100% 通过 | CI 报告 + 命令输出 |
+| AC-16 独立复核 | Given 规格与实现候选 SHA；When 独立 reviewer 对照 AC-01～AC-15；Then 所有阻塞意见关闭或由 co-creator 以可追溯裁决明确延期 | Review 记录 |
 
 #### 16.1.9 阶段 1 非目标
 
