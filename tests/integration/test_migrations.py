@@ -75,17 +75,7 @@ def test_phase_zero_migration_creates_required_tables(
             "updated_at",
         } <= run_columns
 
-        project_unique_constraints = inspector.get_unique_constraints("projects")
-        assert any(
-            constraint["column_names"] == ["project_id", "tenant_id"]
-            for constraint in project_unique_constraints
-        )
-
-        run_foreign_keys = inspector.get_foreign_keys("agent_runs")
-        assert any(
-            foreign_key["constrained_columns"] == ["project_id", "tenant_id"]
-            and foreign_key["referred_columns"] == ["project_id", "tenant_id"]
-            for foreign_key in run_foreign_keys
-        )
     finally:
         engine.dispose()
+
+    assert has_composite_tenant_relationship(sync_url)

@@ -80,6 +80,8 @@ def main() -> None:
     assert project["tenant_id"] == TENANT_ID
     assert project["version"] == 1
     assert run["status"] == "INTAKE"
+    assert run["version"] == 1, "Run version must be 1"
+    assert stored_run["version"] == 1, "Run version must be 1"
     assert stored_run == run
     print("阶段 0 Smoke 通过：web=ok project=created run=INTAKE")
 
