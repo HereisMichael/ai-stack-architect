@@ -38,7 +38,11 @@ AI Stack Architect 是一个面向企业 RAG/Agent 场景的 AI 全栈解决方�
 
 项目不会要求真实云账号、模型密钥或外部写权限。`.env.example` 只包含本地开发配置；真实 `.env` 已被 Git 忽略。
 
+## 安全边界现状
+
 阶段 0 是本机学习与面试演示环境，不是生产级多租户服务：它尚未实现登录、RBAC、SSO、正式密钥管理和网关鉴权。Compose 不向宿主机发布 PostgreSQL/Redis，Workbench 与 API 默认只绑定 `127.0.0.1`，避免把固定的本地开发凭据和未认证接口暴露到局域网。
+
+阶段 0 的租户身份完全信任每个请求中由客户端自报的 `X-Tenant-ID`。任何能够访问 API 的调用方都可以声明任意租户标识，因此该请求头只用于本地演示租户隔离，不代表生产认证或可信的操作者身份。完整约束见[设计规格 §13.3](docs/superpowers/specs/2026-08-25-ai-stack-architect-design.md#133-安全边界)；引入人工澄清或 HITL 前必须先满足[阶段 1 身份前置项](docs/review/phase-1-preconditions.md#p1-3-中hitl-语义不得建立在无认证的租户头上)。
 
 ## 十分钟内启动
 

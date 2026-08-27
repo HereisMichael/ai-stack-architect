@@ -1,0 +1,25 @@
+# 架构评审修正清单
+
+> 评审日期：2026-08-26
+> 评审范围：阶段 0 全部实现（`feat/phase-0-foundation` 分支，提交 `1e6ed48`）对照设计规格
+> 评审结论：**通过**；阻塞修正项已由 Codex 实施并通过验证矩阵，待跨个体 review
+> 更新：2026-08-26 补充双轴最终评审（见 [phase-0-final-review.md](./phase-0-final-review.md)），新增修正项 P0-5～P0-8
+> 执行裁决：2026-08-27 经研发与产品复核形成 [phase-0-adjudicated-changes.md](./phase-0-adjudicated-changes.md)；与原始发现冲突时以裁决文件为准
+> 依据文档：
+> - 设计规格：`docs/superpowers/specs/2026-08-25-ai-stack-architect-design.md`
+> - 阶段 0 计划：`docs/superpowers/plans/2026-08-25-ai-stack-architect-phase-0-foundation.md`
+
+## 目录说明
+
+| 文件 | 内容 | 执行时机 |
+|---|---|---|
+| [phase-0-final-review.md](./phase-0-final-review.md) | 阶段 0 最终双轴评审报告（code-review 技能，2026-08-26） | 参考依据，不需执行 |
+| [phase-0-adjudicated-changes.md](./phase-0-adjudicated-changes.md) | Qoder 发现经研发与产品复核后的执行裁决 | 阶段 0 收尾的执行真相源 |
+| [phase-0-fixes.md](./phase-0-fixes.md) | 阶段 0 修正项（P0-1～P0-8）与实施状态 | 阻塞项已实施；P0-2/P0-4 非阻塞延期 |
+| [phase-1-preconditions.md](./phase-1-preconditions.md) | 阶段 1 开工前必须解决的设计前置项 | 写入阶段 1 计划，不修改当前代码 |
+
+## 执行约定
+
+- 每项修正包含：问题、位置、修正要求、验证方式；逐项勾选完成状态。
+- 修正必须遵循仓库既有纪律：Red-Green-Refactor、迁移只追加不改写、锁文件随依赖变更提交。
+- 不得借修正之名扩大范围：阶段 0 修正项不引入阶段 1 行为（编排、Agent、乐观锁更新路径等）。

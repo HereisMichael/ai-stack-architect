@@ -6,7 +6,9 @@
 
 **架构：** 当前目录作为仓库根目录。Python 包采用 `uv` 工作区和 `src/` 布局；FastAPI 暴露 HTTP 接口，并依赖由异步 SQLAlchemy 实现的领域 Repository 端口。Next.js 通过类型化 API 客户端和 TanStack Query 提供最小的 SA Workbench 垂直切片。PostgreSQL 是事实数据源；阶段 0 中 Redis 仅用于就绪检查，不存储领域事实。
 
-**技术栈：** Python 3.12、uv、FastAPI、Pydantic v2、异步 SQLAlchemy、Alembic、asyncpg、redis-py、PostgreSQL/pgvector、Redis、Next.js、React、TypeScript、pnpm、TanStack Query、pytest、pytest-asyncio、Testcontainers、Vitest、Testing Library、Docker Compose、GitHub Actions。
+**技术栈：** Python 3.12、uv、FastAPI、Pydantic v2、异步 SQLAlchemy、Alembic、asyncpg、redis-py、PostgreSQL/pgvector、Redis、Node.js 24、Next.js、React、TypeScript、pnpm、TanStack Query、pytest、pytest-asyncio、Testcontainers、Vitest、Testing Library、Docker Compose、GitHub Actions。
+
+**实现偏离记录：** 原计划草案采用 Node.js 22；实现时（2026-08）统一选择当时的稳定版 Node.js 24，CI、Dockerfile 与类型依赖均按 24 锁定。本计划现已回写为实际版本。
 
 **规格：** `docs/superpowers/specs/2026-08-25-ai-stack-architect-design.md`
 
@@ -1063,27 +1065,27 @@ describe("ApiClient", () => {
 创建 `workbench.test.tsx`：每个测试使用全新的 `QueryClient`，并注入 Fake `ApiClient`：
 
 ```typescript
-it("creates a project, starts a run, and displays its status", async () => {
+it("creates a project, starts a run, and reveals the intake trace", async () => {
   const user = userEvent.setup();
-  const client = fakeApiClient();
-  renderWithQueryClient(<Workbench client={client} />);
+  const api = createApi();
+  renderWithQueryClient(<Workbench api={api} />);
 
-  await user.type(screen.getByLabelText("Tenant"), "tenant-a");
-  await user.type(screen.getByLabelText("Project name"), "Enterprise RAG");
-  await user.click(screen.getByRole("button", { name: "Create project" }));
+  await user.clear(screen.getByLabelText("租户标识"));
+  await user.type(screen.getByLabelText("租户标识"), "tenant-a");
+  await user.type(screen.getByLabelText("项目名称"), "企业 RAG 架构");
+  await user.click(screen.getByRole("button", { name: "创建项目并启动运行" }));
 
-  expect(await screen.findByText("Enterprise RAG")).toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: "Start empty run" }));
-
-  expect(await screen.findByText("INTAKE")).toBeInTheDocument();
-  expect(client.startRun).toHaveBeenCalledWith(
+  expect(await screen.findByText("企业 RAG 架构")).toBeInTheDocument();
+  expect(screen.getByRole("status", { name: "运行状态：INTAKE" }))
+    .toHaveTextContent("INTAKE");
+  expect(api.startRun).toHaveBeenCalledWith(
     "tenant-a",
     "11111111-1111-4111-8111-111111111111",
   );
 });
 ```
 
-还要测试：租户或项目名称为空时，创建按钮保持禁用；API 失败时，界面显示简洁且可操作的错误，不暴露原始响应内容。
+还要测试：浏览器原生必填约束阻止空表单提交；API 失败时，界面显示简洁且可操作的错误，不暴露原始响应内容。
 
 - [ ] **步骤 4：运行前端测试并确认 Red 状态**
 
@@ -1100,6 +1102,13 @@ pnpm test:web -- --run
 创建 `api.ts`，严格定义以下 DTO 和方法：
 
 ```typescript
+export type DependencyStatus = "ok" | "error";
+
+export type HealthDto = {
+  status: "ready" | "not_ready";
+  checks: { postgres: DependencyStatus; redis: DependencyStatus };
+};
+
 export type ProjectDto = {
   project_id: string;
   tenant_id: string;
@@ -1119,10 +1128,9 @@ export type AgentRunDto = {
 };
 
 export interface PhaseZeroApi {
+  getHealth(): Promise<HealthDto>;
   createProject(tenantId: string, name: string): Promise<ProjectDto>;
   startRun(tenantId: string, projectId: string): Promise<AgentRunDto>;
-  getRun(tenantId: string, runId: string): Promise<AgentRunDto>;
-  readiness(): Promise<{ status: string }>;
 }
 
 export class ApiError extends Error {
@@ -1154,6 +1162,10 @@ export class ApiClient implements PhaseZeroApi {
     return response.json() as Promise<T>;
   }
 
+  getHealth(): Promise<HealthDto> {
+    return this.request("/api/health/ready");
+  }
+
   createProject(tenantId: string, name: string): Promise<ProjectDto> {
     return this.request("/api/projects", {
       tenantId,
@@ -1169,13 +1181,6 @@ export class ApiClient implements PhaseZeroApi {
     });
   }
 
-  getRun(tenantId: string, runId: string): Promise<AgentRunDto> {
-    return this.request(`/api/runs/${encodeURIComponent(runId)}`, { tenantId });
-  }
-
-  readiness(): Promise<{ status: string }> {
-    return this.request("/api/health/ready");
-  }
 }
 
 export const defaultApiClient = new ApiClient(
@@ -1185,14 +1190,13 @@ export const defaultApiClient = new ApiClient(
 
 客户端主动把失败转换为只包含状态码的 `ApiError`，绝不把不可信的响应正文复制到 UI 文本中。
 
+`PhaseZeroApi` 是 Workbench 与测试 Fake 共用的接口，只保留阶段 0 真实调用方使用的 `getHealth/createProject/startRun`。运行状态读取与恢复接口由阶段 1 的真实消费者决定，不在本阶段预埋 `getRun()`、同义 `readiness()` 或其他透传方法。
+
 - [ ] **步骤 6：实现 Providers 和 Workbench**
 
-创建仅在客户端运行的 `Providers` 组件，并保持一个稳定的 `QueryClient`。`Workbench` 接收 `client: PhaseZeroApi = defaultApiClient`，使测试 Fake 可以按结构类型赋值；本地表单状态只保存租户和名称，并使用两个 `useMutation`：
+创建仅在客户端运行的 `Providers` 组件，并保持一个稳定的 `QueryClient`。`Workbench` 接收 `api: PhaseZeroApi = defaultApiClient`，使测试 Fake 可以按结构类型赋值；本地表单状态只保存租户和名称，并使用一个 `useMutation` 依次创建项目、再使用返回的项目 ID 启动 Run。
 
-1. 创建项目；
-2. 使用返回的项目 ID 启动 Run。
-
-按顺序渲染单一纵向流程：API 就绪状态、项目表单、已创建项目摘要、启动 Run 操作和运行状态。阶段 0 的样式保持精简；复用 Trace Blueprint 的视觉语言，但不构建完整生产级设计系统。
+Workbench 采用经用户确认的单按钮「创建项目并启动运行」，减少演示步骤；按顺序渲染 API 就绪状态、项目表单、合并后的创建与启动操作、项目/Run 摘要和运行状态。阶段 0 的样式保持精简；复用 Trace Blueprint 的视觉语言，但不构建完整生产级设计系统。
 
 - [ ] **步骤 7：实现 App Router 入口**
 
@@ -1413,7 +1417,7 @@ jobs:
           run_install: false
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:web -- --run
@@ -1504,13 +1508,13 @@ git log --oneline --decorate -6
 git status --short
 ```
 
-预期：可以看到六个聚焦的阶段 0 提交，工作区保持干净。在任务交接中记录精确测试数量和 Smoke 结果，不得声称已实现阶段 1 行为。
+预期：可以看到聚焦的阶段 0 提交链，工作区保持干净。在任务交接中记录精确测试数量和 Smoke 结果，不得声称已实现阶段 1 行为。
 
 ---
 
 ## 阶段 0 完成标准
 
-- 安装 Docker、Python 3.12、uv、Node 22 和 pnpm 的干净环境，可以通过已提交的锁文件启动整套系统。
+- 安装 Docker、Python 3.12、uv、Node.js 24 和 pnpm 的干净环境，可以通过已提交的锁文件启动整套系统。
 - `GET /api/health/live` 返回 `200 {"status":"ok"}`。
 - 只有 PostgreSQL 和 Redis 都可访问时，`GET /api/health/ready` 才返回 `200`；否则返回 `503` 和各依赖状态。
 - 可以创建和读取带租户作用域的项目。
