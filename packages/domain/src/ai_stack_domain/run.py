@@ -27,6 +27,7 @@ class AgentRun(BaseModel):
     tenant_id: str
     status: RunStatus
     version: int = Field(ge=1)
+    requirement_version_id: UUID | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -44,6 +45,7 @@ def new_run(
         tenant_id=tenant_id,
         status=RunStatus.INTAKE,
         version=1,
+        requirement_version_id=None,
         created_at=timestamp,
         updated_at=timestamp,
     )
