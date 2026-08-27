@@ -50,25 +50,32 @@ class RunTransitionPolicy:
         run: AgentRun,
         event: RunTransitionEvent,
     ) -> RunTransitionPlan:
+        return self.plan_status(run.status, event)
+
+    def plan_status(
+        self,
+        current_status: RunStatus,
+        event: RunTransitionEvent,
+    ) -> RunTransitionPlan:
         if (
             event is RunTransitionEvent.ANALYST_SCHEMA_INVALID
-            and run.status in self._FAILURE_STATES
+            and current_status in self._FAILURE_STATES
         ):
             return RunTransitionPlan(
-                current_status=run.status,
+                current_status=current_status,
                 event=event,
                 public_path=(),
-                target_status=run.status,
+                target_status=current_status,
                 version_increment=0,
             )
 
-        public_path = self._PATHS.get((run.status, event))
+        public_path = self._PATHS.get((current_status, event))
         if public_path is None:
             raise IllegalRunTransition(
-                f"{event.value} is not valid from {run.status.value}"
+                f"{event.value} is not valid from {current_status.value}"
             )
         return RunTransitionPlan(
-            current_status=run.status,
+            current_status=current_status,
             event=event,
             public_path=public_path,
             target_status=public_path[-1],
