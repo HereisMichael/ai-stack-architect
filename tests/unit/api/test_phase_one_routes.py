@@ -41,6 +41,7 @@ def workspace(*, tenant_id: str = "tenant-a") -> PhaseOneWorkspace:
         requirement=None,
         pending_questions=(),
         recent_errors=(),
+        clarification_identity_trust=None,
     )
 
 

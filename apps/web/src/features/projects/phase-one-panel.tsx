@@ -34,7 +34,6 @@ interface PhaseOnePanelProps {
   error: unknown;
   onRefresh(): void;
   refreshing: boolean;
-  recoveredRequirementVersion?: number;
   dependencyChecks?: { postgres?: string; redis?: string };
 }
 
@@ -86,7 +85,6 @@ export function PhaseOnePanel({
   error,
   onRefresh,
   refreshing,
-  recoveredRequirementVersion,
   dependencyChecks,
 }: PhaseOnePanelProps) {
   const run = workspace?.run;
@@ -146,9 +144,10 @@ export function PhaseOnePanel({
         <p className={styles.error} role="alert">{safeError}</p>
       ) : null}
 
-      {recoveredRequirementVersion !== undefined ? (
+      {requirement && workspace?.clarification_identity_trust ? (
         <p className={styles.recovery} role="status">
-          澄清已合并为 Requirement v{recoveredRequirementVersion}
+          澄清已合并为 Requirement v{requirement.version} · 身份标记：
+          {workspace.clarification_identity_trust}
         </p>
       ) : null}
 

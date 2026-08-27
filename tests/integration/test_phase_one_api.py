@@ -160,6 +160,7 @@ async def test_phase_one_api_uses_real_workflow_and_persistence_exactly_once(
     assert resumed.json()["run"]["status"] == "RESEARCH"
     assert resumed.json()["run"]["version"] == 3
     assert resumed.json()["requirement"]["version"] == 2
+    assert resumed.json()["clarification_identity_trust"] == "DEMO_UNVERIFIED"
     assert replayed.json() == resumed.json()
     assert reused.status_code == 409
     assert reused.json()["code"] == "IDEMPOTENCY_KEY_REUSED"

@@ -315,7 +315,6 @@ export function Workbench({
           onAnswerSubmit={handleAnswer}
           onRefresh={handleRefresh}
           project={result?.project}
-          recoveredRequirementVersion={answerFlow.data?.requirement?.version}
           refreshing={workspace.isFetching}
           workspace={currentWorkspace}
         />

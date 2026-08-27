@@ -131,6 +131,7 @@ async def test_checkpoint_mismatch_returns_domain_results(
     assert missing.outcome is wrong_command.outcome is wrong_target.outcome is None
 
 
+@pytest.mark.integration
 def test_checkpoint_adapter_does_not_write_official_tables_with_business_sql() -> None:
     source = getsource(checkpoints)
 

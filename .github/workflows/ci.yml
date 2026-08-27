@@ -1,4 +1,4 @@
-name: 阶段 0 持续集成
+name: 阶段 1 持续集成
 
 on:
   pull_request:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   python:
-    name: Python 契约与持久化
+    name: Python 全验证矩阵
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +16,14 @@ jobs:
           python-version: "3.12"
           enable-cache: true
       - run: uv sync --frozen --all-packages
+      - name: 记录依赖、Prompt 与规则证据
+        run: |
+          uv tree --depth 1
+          sha256sum packages/agents/src/ai_stack_agents/openai_compatible.py
+          sha256sum tests/fixtures/phase1_requirement_cases.yaml
+          head -n 1 tests/fixtures/phase1_requirement_cases.yaml
       - run: uv run pytest tests/unit -v
+      - run: uv run pytest tests/contract tests/graph tests/security tests/evals -v
       - run: uv run pytest tests/integration -v -m integration
       - run: uv run pytest tests/smoke/test_compose_contract.py -v -m smoke
 
@@ -33,24 +40,48 @@ jobs:
           node-version: "24"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: 记录 Web 依赖证据
+        run: pnpm --filter @ai-stack/web list --depth 0
       - run: pnpm test:web
       - run: pnpm typecheck:web
       - run: pnpm build:web
 
   compose:
-    name: 四服务垂直 Smoke
+    name: 隔离四服务 Phase 1 Smoke
     needs: [python, web]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: ai-stack-phase1-acceptance
+      API_PORT: "18000"
+      WEB_PORT: "13000"
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:18000
+      WEB_ORIGIN: http://localhost:13000
+      SMOKE_API_BASE_URL: http://localhost:18000
+      SMOKE_WEB_BASE_URL: http://localhost:13000
+      AI_STACK_API_BASE_URL: http://localhost:18000
+      AI_STACK_WEB_BASE_URL: http://localhost:13000
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
           enable-cache: true
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
       - run: uv sync --frozen --all-packages
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @ai-stack/web exec playwright install --with-deps chromium
       - run: docker compose config --quiet
       - run: docker compose up --build --detach --wait --wait-timeout 180
       - run: uv run python scripts/smoke.py
+      - run: pnpm --filter @ai-stack/web exec playwright test e2e/phase-one.spec.ts
       - if: always()
-        run: docker compose down
+        run: docker compose ps --all
+      - if: always()
+        run: docker compose down --volumes

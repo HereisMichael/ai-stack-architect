@@ -48,7 +48,8 @@ test("completes the clarification loop with visible revision evidence", async ({
   await expect(page.getByRole("status", { name: "运行状态：RESEARCH" })).toBeVisible();
   await expect(page.getByText("Run v3")).toBeVisible();
   await expect(page.getByText("Requirement v2", { exact: true })).toBeVisible();
-  await expect(page.getByText("澄清已合并为 Requirement v2")).toBeVisible();
+  await expect(page.getByText(/澄清已合并为 Requirement v2/)).toBeVisible();
+  await expect(page.getByText(/DEMO_UNVERIFIED/)).toBeVisible();
   await testInfo.attach("phase-one-research", {
     body: await page.screenshot({ fullPage: true }),
     contentType: "image/png",

@@ -7,15 +7,59 @@ created: 2026-08-28
 
 # 阶段 1 规格与验收标准评审
 
-> Review target: `0d08339` + 修订提交 `d29b92b`
-> Current verdict: `APPROVE_FOR_IMPLEMENTATION`
-> Next gate: 创建 Phase 1 worktree，从计划 Task 1 的失败测试开始 TDD 开发
+> Specification review target: `0d08339` + 修订提交 `d29b92b`
+> Current implementation verdict: `ACCEPTANCE_INCOMPLETE`
+> Next gate: registry 恢复后复跑隔离 Compose Smoke/Playwright，再由独立 reviewer 复跑 crash matrix 与浏览器路径
 
 ## 评审结论
 
 阶段 1 的产品边界和总体方向成立：公开状态由领域迁移表统一约束，`ANALYZE` 仅为内部节点，Mock-first、SSE 延期、Phase 1/2 边界与显式 ORM 映射均无需返工。
 
 原规格尚不能直接编码，因为版本作用域、跨事务恢复、幂等判定、输入安全和可量化 AC 不完整。修订已经写入[设计规格 §16.1](../superpowers/specs/2026-08-25-ai-stack-architect-design.md#阶段-1需求建模与状态机第-1-周)，验收真相源已经收敛到 [F001](../features/F001-phase-1-requirements-state-machine.md)。在独立 reviewer 核对以下处置前，不把本报告标记为放行。
+
+## 实现验收快照（2026-08-28，implementer：布丁）
+
+当前分支从 `bdb2185` 开始按计划 12 个任务实施；Task 11 提交为 `8989ab5`，Task 12 候选由携带本节的后续提交确定。reviewer 必须记录自己实际检查的完整 SHA，不能只引用分支名。
+
+### 精确结果
+
+| 命令层 | 结果 | AC |
+|---|---:|---|
+| `pytest tests/unit -v` | 56 passed | AC-02/04/05/07/08/10/11 |
+| Contract + Graph + Security + Eval | 12 passed | AC-03/04/05/10/11/12 |
+| `pytest tests/integration -m integration` | 25 passed | AC-02/06/07/08/09/10/14 |
+| Compose contract | 6 passed | AC-12/15 的静态组装约束 |
+| Vitest | 9 passed | AC-01/13 的组件与 API 客户端行为 |
+| TypeScript + Next production build | 通过 | 前端契约与框架组装 |
+| Playwright（等价隔离本地栈） | 2 passed | 缺失需求闭环、409 保留输入 |
+| `scripts/smoke.py`（等价隔离本地栈） | 1 flow passed | Run v1→v3、Requirement v1→v2、身份与 Phase 2 边界 |
+
+共 108 个非 Playwright 自动化测试通过；计入 2 个浏览器场景为 110。状态规则具名覆盖包括 4 条合法迁移、4 条非法迁移、2 条 Schema 不推进和 1 条 `ANALYZE` 非公开约束；重启矩阵的 `after_pending`、`after_checkpoint`、`after_commit` 为 3/3。
+
+### 尚未满足的关闭条件
+
+正式命令 `docker compose -p ai-stack-phase1-acceptance up --build --detach --wait` 连续三次失败。每次都停在 BuildKit 获取 `docker/dockerfile:1` 的 Docker Hub 匿名 token，未执行任何项目 Dockerfile 指令。为区分外部网络与应用行为，implementer 使用：
+
+- 一次性 pgvector/PostgreSQL 容器 `15432`；
+- 一次性 Redis 容器 `16398`，未连接 6399；
+- 本地生产 Web `13000` 与 API `18000`；
+- 全新迁移、重复安全 Checkpointer setup、真实 Smoke 和 Playwright。
+
+这条替代路径全部通过，但不能证明两个最终镜像能从干净环境构建。因此：
+
+- AC-01 保留未勾选，直到浏览器路径在正式隔离 Compose 上复跑；
+- AC-15 保留未勾选，直到 Compose build/health/Smoke/Playwright 完整通过；
+- AC-16 保留未勾选，直到独立 reviewer 对最终候选 SHA 签署。
+
+### 实现复核清单（待独立 reviewer）
+
+- [ ] 在干净 checkout 上复跑 56 + 12 + 25 + 6 + 9 测试矩阵；
+- [ ] 单独复跑 `after_pending`、`after_checkpoint`、`after_commit` 三个 crash case；
+- [ ] 使用 `ai-stack-phase1-acceptance` 独立 Compose project 与独立卷，不复用开发数据；
+- [ ] 在 Compose 上运行 `scripts/smoke.py`，确认 `DEMO_UNVERIFIED` 与 Phase 2 零调用；
+- [ ] 在 Compose 上运行两条 Playwright 场景并检查 reviewer screenshot；
+- [ ] 检查 409 UI 保留草稿、显示最新双版本，且响应/日志没有敏感原值；
+- [ ] 逐项复核 F001 AC-01～AC-15；关闭阻塞意见后再勾选 AC-16。
 
 ## Findings 与处置
 

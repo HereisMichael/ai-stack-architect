@@ -79,6 +79,8 @@ function workspace(
       : null,
     pending_questions: isClarifying ? [question] : [],
     recent_errors: [],
+    clarification_identity_trust:
+      requirementVersion && requirementVersion > 1 ? "DEMO_UNVERIFIED" : null,
   };
 }
 
@@ -208,7 +210,8 @@ describe("Workbench", () => {
     await user.type(screen.getByLabelText("澄清回答"), "延迟SLO：700");
     await user.click(screen.getByRole("button", { name: "保存回答并继续分析" }));
 
-    expect(await screen.findByText("澄清已合并为 Requirement v2")).toBeInTheDocument();
+    expect(await screen.findByText(/澄清已合并为 Requirement v2/)).toBeInTheDocument();
+    expect(screen.getByText(/DEMO_UNVERIFIED/)).toBeInTheDocument();
     expect(screen.getByText("Run v3")).toBeInTheDocument();
     expect(api.resumeRun).toHaveBeenCalledWith("tenant-a", RUN_ID, {
       command_id: answerCommand,

@@ -84,6 +84,7 @@ export interface PhaseOneWorkspaceDto {
   requirement: RequirementDto | null;
   pending_questions: ClarifyingQuestionDto[];
   recent_errors: RunErrorDto[];
+  clarification_identity_trust: "DEMO_UNVERIFIED" | null;
 }
 
 export interface SubmitRequirementCommand {
