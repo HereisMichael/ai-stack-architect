@@ -1,0 +1,349 @@
+.panel {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 24px;
+  padding: clamp(48px, 5vw, 72px) clamp(28px, 3.8vw, 56px);
+  overflow: hidden;
+  background: rgb(11 25 42 / 82%);
+}
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.heading h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(28px, 3vw, 43px);
+  font-weight: 540;
+  letter-spacing: -0.035em;
+}
+.runState {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.runState.active {
+  border-color: rgb(89 216 147 / 48%);
+  color: var(--green);
+  background: rgb(89 216 147 / 8%);
+}
+.revisionRail {
+  position: relative;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  min-height: 92px;
+  border-block: 1px solid var(--line);
+}
+.revisionRail::before {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 92px;
+  width: 1px;
+  background: var(--cyan);
+  content: "";
+}
+.revisionMark {
+  color: var(--cyan-soft);
+  font-family: var(--display);
+  font-size: 46px;
+  font-weight: 520;
+  letter-spacing: -0.08em;
+}
+.revisionRail strong {
+  display: block;
+  overflow: hidden;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 520;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.revisionRail small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.versionPair {
+  display: grid;
+  gap: 7px;
+  justify-items: end;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.versionPair span:last-child {
+  color: var(--cyan-soft);
+}
+.conflict,
+.error,
+.recovery,
+.readyNote {
+  margin: 0;
+  padding: 16px 18px;
+  border-left: 3px solid var(--amber);
+  color: var(--fog);
+  background: rgb(255 180 93 / 9%);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.conflict strong {
+  color: var(--amber);
+}
+.conflict p {
+  margin: 5px 0 12px;
+}
+
+.conflict button {
+  padding: 7px 10px;
+  border: 1px solid var(--amber);
+  color: var(--amber);
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.error {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: rgb(255 143 122 / 8%);
+}
+
+.recovery,
+.readyNote {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgb(89 216 147 / 8%);
+}
+
+.preview,
+.clarification,
+.recentErrors {
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--panel-raised);
+}
+
+.sectionHeading {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.sectionHeading h3,
+.recentErrors h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 540;
+}
+
+.sectionHeading span {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.factGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.factGrid div {
+  min-width: 0;
+  padding: 12px 14px 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.factGrid div:nth-child(even) {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+
+.factGrid dt {
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.factGrid dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.questionList {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.questionList li {
+  padding: 14px;
+  border-left: 2px solid var(--cyan);
+  background: rgb(81 189 247 / 6%);
+}
+
+.questionList strong {
+  font-size: 14px;
+}
+
+.questionList p {
+  margin: 7px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.questionList small {
+  color: var(--cyan-soft);
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.answerForm {
+  display: grid;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.answerForm label {
+  display: flex;
+  justify-content: space-between;
+  color: var(--cyan-soft);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.answerForm label small {
+  color: var(--muted);
+}
+
+.answerForm textarea {
+  min-height: 100px;
+  padding: 12px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  outline: none;
+  color: var(--fog);
+  background: rgb(7 17 31 / 76%);
+  line-height: 1.6;
+}
+
+.answerForm textarea:focus-visible {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgb(81 189 247 / 22%);
+}
+
+.answerForm button {
+  min-height: 46px;
+  border: 1px solid var(--cyan);
+  color: #05111d;
+  background: var(--cyan);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.answerForm button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.recentErrors p {
+  margin: 8px 0 0;
+  color: var(--danger);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.dependencies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: flex-end;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 620px) {
+  .panel {
+    padding: 48px 22px;
+  }
+
+  .revisionRail {
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+
+  .revisionRail::before {
+    left: 68px;
+  }
+
+  .revisionMark {
+    font-size: 34px;
+  }
+
+  .versionPair {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    justify-items: start;
+    padding-bottom: 12px;
+  }
+
+  .factGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .factGrid div:nth-child(even) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .answerForm label {
+    display: grid;
+    gap: 4px;
+  }
+
+  .dependencies {
+    justify-content: flex-start;
+  }
+}
