@@ -11,6 +11,7 @@ created: 2026-08-26
 > 评审范围：阶段 0 全部实现（`feat/phase-0-foundation` 分支，提交 `1e6ed48`）对照设计规格
 > 评审结论：**通过并关闭**；阻塞修正项已由 Codex 实施并通过验证矩阵及跨个体 review，co-creator 于 2026-08-27 正式关闭阶段 0
 > 更新：2026-08-26 补充双轴最终评审（见 [phase-0-final-review.md](./phase-0-final-review.md)），新增修正项 P0-5～P0-8
+> 更新：2026-08-28 阶段 1 实现复核 APPROVED（AC-01～16 全部关闭），见 [phase-1-ac-review.md](./phase-1-ac-review.md)
 > 执行裁决：2026-08-27 经研发与产品复核形成 [phase-0-adjudicated-changes.md](./phase-0-adjudicated-changes.md)；与原始发现冲突时以裁决文件为准
 > 依据文档：
 > - 设计规格：`docs/superpowers/specs/2026-08-25-ai-stack-architect-design.md`
@@ -24,7 +25,7 @@ created: 2026-08-26
 | [phase-0-adjudicated-changes.md](./phase-0-adjudicated-changes.md) | Qoder 发现经研发与产品复核后的执行裁决 | 阶段 0 收尾的执行真相源 |
 | [phase-0-fixes.md](./phase-0-fixes.md) | 阶段 0 修正项（P0-1～P0-8）与实施状态 | 阻塞项已实施；P0-2/P0-4 非阻塞延期 |
 | [phase-1-preconditions.md](./phase-1-preconditions.md) | 阶段 1 开工前必须解决的设计前置项 | 写入阶段 1 计划，不修改当前代码 |
-| [phase-1-ac-review.md](./phase-1-ac-review.md) | 阶段 1 规格复核与实现验收证据 | 规格已放行；实现 AC-01/15/16 尚未关闭 |
+| [phase-1-ac-review.md](./phase-1-ac-review.md) | 阶段 1 规格复核与实现验收证据 | 规格已放行；实现复核 APPROVED（AC-01～16 已关闭，2026-08-28） |
 
 ## 执行约定
 
