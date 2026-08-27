@@ -1,7 +1,13 @@
 from typing import Protocol
 from uuid import UUID
 
-from .journal import CheckpointOutcome, TransitionCommand, TransitionCommit
+from .context import PhaseOneContext
+from .journal import (
+    CheckpointOutcome,
+    RunError,
+    TransitionCommand,
+    TransitionCommit,
+)
 from .project import Project
 from .requirement import RequirementSpec
 from .run import AgentRun
@@ -72,4 +78,28 @@ class PhaseOneUnitOfWork(Protocol):
         run_id: UUID,
         transition: TransitionCommit,
     ) -> TransitionCommand:
+        raise NotImplementedError
+
+    async def fail_command(
+        self,
+        *,
+        tenant_id: str,
+        run_id: UUID,
+        command_id: UUID,
+        code: str,
+        details: dict[str, object],
+    ) -> TransitionCommand:
+        raise NotImplementedError
+
+    async def record_error(self, error: RunError) -> None:
+        raise NotImplementedError
+
+
+class PhaseOneContextReader(Protocol):
+    async def load(
+        self,
+        run_id: UUID,
+        *,
+        tenant_id: str,
+    ) -> PhaseOneContext | None:
         raise NotImplementedError

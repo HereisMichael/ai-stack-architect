@@ -3,6 +3,7 @@ from .database import Database
 from .health import InfrastructureHealth
 from .models import AgentRunRow, Base, ProjectRow
 from .phase_one import (
+    SqlAlchemyPhaseOneContextReader,
     SqlAlchemyPhaseOneUnitOfWork,
     SqlAlchemyRequirementRepository,
 )
@@ -16,6 +17,7 @@ __all__ = [
     "ProjectRow",
     "PostgresCheckpointStore",
     "SqlAlchemyPhaseOneUnitOfWork",
+    "SqlAlchemyPhaseOneContextReader",
     "SqlAlchemyProjectRepository",
     "SqlAlchemyRequirementRepository",
     "SqlAlchemyRunRepository",

@@ -1,12 +1,18 @@
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ai_stack_domain import RequirementSpec
+from ai_stack_domain import PhaseOneContext, RequirementSpec
 
-from .mappers import requirement_from_row
-from .models import AgentRunRow, ClarifyingQuestionRow, RequirementVersionRow
+from .database import Database
+from .mappers import requirement_from_row, run_error_from_row, run_from_row
+from .models import (
+    AgentRunRow,
+    ClarifyingQuestionRow,
+    RequirementVersionRow,
+    RunErrorRow,
+)
 
 
 class SqlAlchemyRequirementRepository:
@@ -99,3 +105,50 @@ class SqlAlchemyRequirementRepository:
         for row in rows:
             grouped[row.requirement_version_id].append(row)
         return grouped
+
+
+class SqlAlchemyPhaseOneContextReader:
+    def __init__(self, database: Database) -> None:
+        self._database = database
+
+    async def load(
+        self,
+        run_id: UUID,
+        *,
+        tenant_id: str,
+    ) -> PhaseOneContext | None:
+        async with self._database.session() as session:
+            run_row = await session.scalar(
+                select(AgentRunRow).where(
+                    AgentRunRow.run_id == run_id,
+                    AgentRunRow.tenant_id == tenant_id,
+                )
+            )
+            if run_row is None:
+                return None
+            requirement = await SqlAlchemyRequirementRepository(
+                session
+            ).get_for_run(run_id, tenant_id=tenant_id)
+            latest_version = await session.scalar(
+                select(func.max(RequirementVersionRow.version)).where(
+                    RequirementVersionRow.project_id == run_row.project_id,
+                    RequirementVersionRow.tenant_id == tenant_id,
+                )
+            )
+            error_rows = (
+                await session.scalars(
+                    select(RunErrorRow)
+                    .where(
+                        RunErrorRow.run_id == run_id,
+                        RunErrorRow.tenant_id == tenant_id,
+                    )
+                    .order_by(RunErrorRow.created_at.desc())
+                    .limit(20)
+                )
+            ).all()
+            return PhaseOneContext(
+                run=run_from_row(run_row),
+                requirement=requirement,
+                next_requirement_version=(latest_version or 0) + 1,
+                recent_errors=tuple(run_error_from_row(row) for row in error_rows),
+            )

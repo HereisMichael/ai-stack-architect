@@ -1,4 +1,5 @@
 from .critical_fields import CriticalFieldPolicy
+from .context import PhaseOneContext
 from .errors import (
     AnalystSchemaInvalid,
     CheckpointMissing,
@@ -21,6 +22,7 @@ from .journal import (
     TransitionCommit,
 )
 from .ports import (
+    PhaseOneContextReader,
     PhaseOneUnitOfWork,
     ProjectRepository,
     RequirementRepository,
@@ -60,6 +62,8 @@ __all__ = [
     "IdentityTrust",
     "IllegalRunTransition",
     "PhaseOneDomainError",
+    "PhaseOneContext",
+    "PhaseOneContextReader",
     "PhaseOneUnitOfWork",
     "Project",
     "ProjectCreate",

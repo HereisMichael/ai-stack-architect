@@ -81,6 +81,26 @@ class RequirementGraph:
         )
         return TransitionOutcome.model_validate(result["outcome"])
 
+    async def load_outcome(
+        self,
+        *,
+        thread_id: UUID,
+    ) -> TransitionOutcome | None:
+        snapshot = await self._compiled.aget_state(
+            {
+                "configurable": {
+                    "thread_id": str(thread_id),
+                    "checkpoint_ns": "",
+                }
+            }
+        )
+        payload = snapshot.values.get("outcome")
+        return (
+            None
+            if payload is None
+            else TransitionOutcome.model_validate(payload)
+        )
+
     async def _analyze(
         self,
         state: RequirementGraphState,

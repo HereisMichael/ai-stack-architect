@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
@@ -10,6 +10,7 @@ from ai_stack_domain import (
     CommandStatus,
     IllegalRunTransition,
     RecoveryInconsistent,
+    RunError,
     RequirementVersionConflict,
     TransitionCommand,
     TransitionCommit,
@@ -34,9 +35,16 @@ from .mappers import (
     command_to_row,
     question_to_row,
     requirement_to_row,
+    run_error_to_row,
 )
-from .models import AgentRunRow, TransitionCommandRow
-from .phase_one_repository import SqlAlchemyRequirementRepository
+from .models import AgentRunRow, RunErrorRow, TransitionCommandRow
+from .phase_one_repository import (
+    SqlAlchemyPhaseOneContextReader,
+    SqlAlchemyRequirementRepository,
+)
+
+
+_ERROR_NAMESPACE = UUID("b417d0f3-46bb-4bad-af61-890ce7b64079")
 
 
 class SqlAlchemyPhaseOneUnitOfWork:
@@ -143,6 +151,54 @@ class SqlAlchemyPhaseOneUnitOfWork:
                     "requirement project version changed",
                 ) from error
             raise RecoveryInconsistent("phase one transaction was rejected") from error
+
+    async def fail_command(
+        self,
+        *,
+        tenant_id: str,
+        run_id: UUID,
+        command_id: UUID,
+        code: str,
+        details: dict[str, object],
+    ) -> TransitionCommand:
+        async with self._database.session() as session, session.begin():
+            command = await locked_command(
+                session,
+                tenant_id=tenant_id,
+                run_id=run_id,
+                command_id=command_id,
+            )
+            if command.status == CommandStatus.FAILED.value:
+                return command_from_row(command)
+            if command.status == CommandStatus.COMMITTED.value:
+                raise IllegalRunTransition("committed command cannot fail")
+            now = datetime.now(UTC)
+            command.status = CommandStatus.FAILED.value
+            command.error_code = code
+            command.result_payload = {"error": {"code": code, **details}}
+            command.updated_at = now
+            error = RunError(
+                error_id=uuid5(
+                    _ERROR_NAMESPACE,
+                    f"command:{tenant_id}:{run_id}:{command_id}:{code}",
+                ),
+                run_id=run_id,
+                command_id=command_id,
+                project_id=command.project_id,
+                tenant_id=tenant_id,
+                code=code,
+                details=details,
+                created_at=now,
+            )
+            if await session.get(RunErrorRow, error.error_id) is None:
+                session.add(run_error_to_row(error))
+            await session.flush()
+            return command_from_row(command)
+
+    async def record_error(self, error: RunError) -> None:
+        async with self._database.session() as session, session.begin():
+            if await session.get(RunErrorRow, error.error_id) is None:
+                session.add(run_error_to_row(error))
 
     async def _commit_transition(
         self,
