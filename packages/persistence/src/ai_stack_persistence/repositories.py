@@ -10,6 +10,7 @@ from ai_stack_domain import (
     RunRepository,
 )
 
+from .mappers import project_from_row, project_to_row, run_from_row, run_to_row
 from .models import AgentRunRow, ProjectRow
 
 
@@ -18,7 +19,7 @@ class SqlAlchemyProjectRepository(ProjectRepository):
         self._session = session
 
     async def add(self, project: Project) -> None:
-        self._session.add(ProjectRow(**project.model_dump()))
+        self._session.add(project_to_row(project))
         # The domain keeps Project and AgentRun independent from ORM relationships.
         # Flush the parent key while retaining the caller-owned transaction so a run
         # can safely be added and committed atomically in the same unit of work.
@@ -31,7 +32,7 @@ class SqlAlchemyProjectRepository(ProjectRepository):
                 ProjectRow.tenant_id == tenant_id,
             )
         )
-        return None if row is None else Project.model_validate(row, from_attributes=True)
+        return None if row is None else project_from_row(row)
 
 
 class SqlAlchemyRunRepository(RunRepository):
@@ -39,7 +40,7 @@ class SqlAlchemyRunRepository(RunRepository):
         self._session = session
 
     async def add(self, run: AgentRun) -> None:
-        self._session.add(AgentRunRow(**run.model_dump()))
+        self._session.add(run_to_row(run))
 
     async def get(self, run_id: UUID, *, tenant_id: str) -> AgentRun | None:
         row = await self._session.scalar(
@@ -48,7 +49,4 @@ class SqlAlchemyRunRepository(RunRepository):
                 AgentRunRow.tenant_id == tenant_id,
             )
         )
-        return None if row is None else AgentRun.model_validate(
-            row,
-            from_attributes=True,
-        )
+        return None if row is None else run_from_row(row)
