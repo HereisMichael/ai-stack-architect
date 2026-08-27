@@ -53,6 +53,21 @@ class CheckpointOutcome(BaseModel):
     policy_version: NonEmptyText
 
 
+class CheckpointMatchStatus(StrEnum):
+    MATCHED = "MATCHED"
+    MISSING = "MISSING"
+    INVALID_METADATA = "INVALID_METADATA"
+    COMMAND_MISMATCH = "COMMAND_MISMATCH"
+    TARGET_VERSION_MISMATCH = "TARGET_VERSION_MISMATCH"
+
+
+class CheckpointMatch(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    status: CheckpointMatchStatus
+    outcome: CheckpointOutcome | None = None
+
+
 class TransitionCommit(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 

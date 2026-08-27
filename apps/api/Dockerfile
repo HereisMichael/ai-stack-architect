@@ -20,6 +20,7 @@ COPY packages/agents packages/agents
 COPY packages/domain packages/domain
 COPY packages/orchestration packages/orchestration
 COPY packages/persistence packages/persistence
+COPY scripts/setup_checkpointer.py scripts/setup_checkpointer.py
 RUN uv sync --frozen --no-dev --package ai-stack-api
 
 FROM python:3.12-slim AS runtime
@@ -31,4 +32,4 @@ RUN groupadd --system app && useradd --system --gid app --home-dir /app app
 COPY --from=builder --chown=app:app /app /app
 USER app
 EXPOSE 8000
-CMD ["/bin/sh", "-c", "alembic -c packages/persistence/alembic.ini upgrade head && exec uvicorn ai_stack_api.main:app --host 0.0.0.0 --port 8000"]
+CMD ["/bin/sh", "-c", "alembic -c packages/persistence/alembic.ini upgrade head && python scripts/setup_checkpointer.py && exec uvicorn ai_stack_api.main:app --host 0.0.0.0 --port 8000"]

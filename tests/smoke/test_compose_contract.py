@@ -21,6 +21,10 @@ def test_compose_defines_required_services_and_health_dependencies() -> None:
     assert "healthcheck" in services["redis"]
     assert "healthcheck" in services["api"]
     assert "postgresql+asyncpg://" in services["api"]["environment"]["DATABASE_URL"]
+    assert services["api"]["environment"]["CHECKPOINT_DATABASE_URL"].startswith(
+        "${CHECKPOINT_DATABASE_URL:-postgresql://"
+    )
+    assert services["api"]["environment"]["LANGGRAPH_STRICT_MSGPACK"] == "true"
     assert "postgresql+psycopg://" in services["api"]["environment"][
         "ALEMBIC_DATABASE_URL"
     ]

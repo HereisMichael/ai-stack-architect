@@ -11,6 +11,8 @@ from .errors import (
     VersionConflict,
 )
 from .journal import (
+    CheckpointMatch,
+    CheckpointMatchStatus,
     CheckpointOutcome,
     CommandKind,
     CommandStatus,
@@ -45,6 +47,8 @@ __all__ = [
     "AgentRun",
     "AnalystSchemaInvalid",
     "CheckpointMissing",
+    "CheckpointMatch",
+    "CheckpointMatchStatus",
     "CheckpointOutcome",
     "ClarificationAnswer",
     "ClarifyingQuestion",

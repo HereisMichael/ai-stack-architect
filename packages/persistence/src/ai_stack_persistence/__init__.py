@@ -1,3 +1,4 @@
+from .checkpoints import PostgresCheckpointStore, setup_postgres_checkpointer
 from .database import Database
 from .health import InfrastructureHealth
 from .models import AgentRunRow, Base, ProjectRow
@@ -13,8 +14,10 @@ __all__ = [
     "Database",
     "InfrastructureHealth",
     "ProjectRow",
+    "PostgresCheckpointStore",
     "SqlAlchemyPhaseOneUnitOfWork",
     "SqlAlchemyProjectRepository",
     "SqlAlchemyRequirementRepository",
     "SqlAlchemyRunRepository",
+    "setup_postgres_checkpointer",
 ]

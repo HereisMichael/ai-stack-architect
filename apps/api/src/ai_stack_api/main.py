@@ -1,12 +1,16 @@
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
 
-from ai_stack_persistence import Database, InfrastructureHealth
+from ai_stack_persistence import (
+    Database,
+    InfrastructureHealth,
+    PostgresCheckpointStore,
+)
 
 from .config import Settings
 from .routes import health_router, projects_router, runs_router
@@ -20,11 +24,21 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.database = database
     app.state.redis = redis
     app.state.health = InfrastructureHealth(database, redis)
-    try:
-        yield
-    finally:
-        await redis.aclose()
-        await database.dispose()
+    async with AsyncExitStack() as stack:
+        checkpoint_store = None
+        if settings.checkpoint_database_url is not None:
+            checkpoint_store = await stack.enter_async_context(
+                PostgresCheckpointStore(settings.checkpoint_database_url)
+            )
+        app.state.checkpoint_store = checkpoint_store
+        app.state.checkpointer = (
+            None if checkpoint_store is None else checkpoint_store.checkpointer
+        )
+        try:
+            yield
+        finally:
+            await redis.aclose()
+            await database.dispose()
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
