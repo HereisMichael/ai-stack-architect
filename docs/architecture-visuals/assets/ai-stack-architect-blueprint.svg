@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" role="img" aria-labelledby="title desc">
+  <title id="title">AI Stack Architect Trace Blueprint</title>
+  <desc id="desc">AI Stack Architect 项目定位与从业务意图到决策包的受控决策链。</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#276EF1" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="18" flood-color="#0D1B2A" flood-opacity="0.09"/>
+    </filter>
+    <style>
+      .display{font-family:Inter,"Segoe UI","Noto Sans SC",Arial,sans-serif;font-weight:750;letter-spacing:-2px;fill:#0D1B2A}
+      .sans{font-family:Inter,"Segoe UI","Noto Sans SC",Arial,sans-serif;fill:#0D1B2A}
+      .mono{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;fill:#5B6B7E;letter-spacing:1.5px}
+      .muted{fill:#5B6B7E}
+      .blue{fill:#276EF1}
+    </style>
+  </defs>
+
+  <rect width="1600" height="760" fill="#F4F7FB"/>
+  <rect width="1600" height="760" fill="url(#grid)"/>
+  <rect x="36" y="32" width="1528" height="696" rx="6" fill="#FFFFFF" stroke="#C9D5E2" filter="url(#shadow)"/>
+
+  <g class="mono" font-size="17">
+    <text x="72" y="75">AI SOLUTION ARCHITECTURE / TRACE BLUEPRINT</text>
+    <text x="1526" y="75" text-anchor="end">PHASE 0 · CLOSED</text>
+  </g>
+  <line x1="36" y1="98" x2="1564" y2="98" stroke="#C9D5E2"/>
+  <line x1="930" y1="98" x2="930" y2="620" stroke="#C9D5E2"/>
+
+  <g transform="translate(86 150)">
+    <text class="mono blue" font-size="18" y="0">ENTERPRISE RAG · AGENT · DEPLOYMENT DECISION</text>
+    <text class="display" font-size="94" y="104">AI Stack</text>
+    <text class="display blue" font-size="94" y="198">Architect</text>
+    <rect x="0" y="237" width="64" height="4" fill="#276EF1"/>
+    <text class="sans muted" font-size="26" y="294">把业务约束转化为可计算、可验证、可审批的</text>
+    <text class="sans muted" font-size="26" y="336">SaaS / PaaS / MaaS / IaaS 解决方案。</text>
+
+    <g transform="translate(0 340)">
+      <rect width="760" height="112" rx="4" fill="#F4F7FB" stroke="#C9D5E2"/>
+      <text class="mono" font-size="16" x="24" y="31">DESIGN THESIS</text>
+      <text class="sans" font-size="22" x="24" y="66">受控状态图驱动专业 Agent，确定性工具负责计算，</text>
+      <text class="sans" font-size="22" x="24" y="96">Evidence Snapshot 与 Human Gate 保证结论可追溯。</text>
+    </g>
+  </g>
+
+  <g transform="translate(990 142)">
+    <text class="mono blue" font-size="18">DECISION TRACE / 受控决策链</text>
+    <line x1="18" y1="62" x2="18" y2="422" stroke="#276EF1" stroke-width="3"/>
+
+    <g transform="translate(0 52)">
+      <rect x="7" y="0" width="22" height="22" fill="#276EF1" stroke="#FFFFFF" stroke-width="5"/>
+      <text class="sans" font-size="25" font-weight="650" x="58" y="18">Business intent</text>
+      <text class="sans muted" font-size="18" x="58" y="46">目标 · SLO · 数据边界 · 预算 · 国产化</text>
+    </g>
+    <g transform="translate(0 142)">
+      <rect x="7" y="0" width="22" height="22" fill="#276EF1" stroke="#FFFFFF" stroke-width="5"/>
+      <text class="sans" font-size="25" font-weight="650" x="58" y="18">Evidence snapshot</text>
+      <text class="sans muted" font-size="18" x="58" y="46">来源版本 · 兼容证据 · 规格与价格快照</text>
+    </g>
+    <g transform="translate(0 232)">
+      <rect x="7" y="0" width="22" height="22" fill="#0E8F78" stroke="#FFFFFF" stroke-width="5"/>
+      <text class="sans" font-size="25" font-weight="650" x="58" y="18">Capacity proof</text>
+      <text class="sans muted" font-size="18" x="58" y="46">显存 · 吞吐 · 卡数 · 节点 · 冗余 · TCO</text>
+    </g>
+    <g transform="translate(0 322)">
+      <rect x="7" y="0" width="22" height="22" fill="#F29D38" stroke="#FFFFFF" stroke-width="5"/>
+      <text class="sans" font-size="25" font-weight="650" x="58" y="18">Human gate</text>
+      <text class="sans muted" font-size="18" x="58" y="46">批准假设 · 编辑输入 · 驳回或恢复运行</text>
+    </g>
+    <g transform="translate(0 412)">
+      <rect x="7" y="0" width="22" height="22" fill="#276EF1" stroke="#FFFFFF" stroke-width="5"/>
+      <text class="sans" font-size="25" font-weight="650" x="58" y="18">Decision package</text>
+      <text class="sans muted" font-size="18" x="58" y="46">架构 · 容量 · 引用 · 风险 · PoC Benchmark</text>
+    </g>
+  </g>
+
+  <g transform="translate(36 620)">
+    <rect width="1528" height="108" fill="#0D1B2A"/>
+    <g class="sans" fill="#FFFFFF">
+      <g transform="translate(42 29)"><text font-size="22" font-weight="650" fill="#FFFFFF">Controlled graph</text><text y="34" font-size="16" fill="#91A3B8">LangGraph 唯一编排者</text></g>
+      <g transform="translate(344 29)"><text font-size="22" font-weight="650" fill="#FFFFFF">4 specialist agents</text><text y="34" font-size="16" fill="#91A3B8">边界清晰、独立测试</text></g>
+      <g transform="translate(690 29)"><text font-size="22" font-weight="650" fill="#FFFFFF">5 quality gates</text><text y="34" font-size="16" fill="#91A3B8">交付前确定性审查</text></g>
+      <g transform="translate(1004 29)"><text font-size="22" font-weight="650" fill="#FFFFFF">40 golden cases</text><text y="34" font-size="16" fill="#91A3B8">可复现 Benchmark</text></g>
+      <g transform="translate(1294 29)"><text font-size="22" font-weight="650" fill="#FFFFFF">4–6 weeks</text><text y="34" font-size="16" fill="#91A3B8">面试作品 MVP</text></g>
+    </g>
+  </g>
+</svg>

@@ -1,8 +1,30 @@
 # AI Stack Architect
 
-AI Stack Architect 是一个面向企业 RAG/Agent 场景的 AI 全栈解决方案架构 Agent 项目。它最终会从业务目标、数据边界、SLO、预算和技术约束出发，比较公有 MaaS、私有化和混合云方案，并用证据、容量计算、质量门和 Benchmark 解释决策。
+> 面向 AI 解决方案架构师 / 售前 SA 的企业级 RAG 与 Agent 架构决策作品。
+
+AI Stack Architect 从业务目标、数据边界、SLO、预算和技术约束出发，比较公有 MaaS、私有化和混合云方案，并用证据、容量计算、质量门和 Benchmark 解释每一个架构结论。
+
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-276EF1?style=flat-square)](pyproject.toml)
+[![Node.js 24](https://img.shields.io/badge/Node.js-24-0E8F78?style=flat-square)](apps/web/package.json)
+[![Phase 0](https://img.shields.io/badge/Phase%200-CLOSED-0D1B2A?style=flat-square)](docs/review/phase-0-adjudicated-changes.md)
+[![Architecture](https://img.shields.io/badge/Architecture-Trace%20Blueprint-F29D38?style=flat-square)](docs/architecture-visuals/ai-stack-architect-starting-design.html)
+
+![AI Stack Architect Trace Blueprint](docs/architecture-visuals/assets/ai-stack-architect-blueprint.svg)
 
 当前仓库完成的是阶段 0：工程骨架与可运行闭环。
+
+## 系统架构
+
+控制平面通过受控状态图推进需求、证据、容量和方案决策；客户方案平面使用同一组业务约束，从 SaaS、PaaS、MaaS、IaaS 四层固定比较三类部署方式。
+
+![AI Stack Architect 系统架构与端到端数据流](docs/architecture-visuals/assets/ai-stack-architect-architecture.svg)
+
+| 决策切面 | 项目回答的问题 |
+|---|---|
+| SaaS | 谁使用、如何协作、租户和权限如何划分、SLA 如何兑现？ |
+| PaaS | Agent、RAG、API、数据、缓存、可观测性和 CI/CD 如何组合？ |
+| MaaS | 生成模型、Embedding、Reranker、路由、限流和 Eval 如何选择？ |
+| IaaS | GPU/NPU/CPU、Kubernetes、网络、存储、高可用和容灾如何规划？ |
 
 ## 阶段 0 证明了什么
 
@@ -21,6 +43,8 @@ AI Stack Architect 是一个面向企业 RAG/Agent 场景的 AI 全栈解决方�
 
 ## 架构与设计链接
 
+- [Trace Blueprint 高清项目总览](docs/architecture-visuals/assets/ai-stack-architect-blueprint.svg)
+- [系统架构与端到端数据流](docs/architecture-visuals/assets/ai-stack-architect-architecture.svg)
 - [已通过的完整设计规格](docs/superpowers/specs/2026-08-25-ai-stack-architect-design.md)
 - [阶段 0 实现计划](docs/superpowers/plans/2026-08-25-ai-stack-architect-phase-0-foundation.md)
 - [阶段 0 代码实现逻辑与学习导读](docs/learning/phase-0-code-walkthrough.md)
