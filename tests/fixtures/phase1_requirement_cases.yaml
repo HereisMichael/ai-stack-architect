@@ -1,0 +1,134 @@
+policy_version: phase1-v1
+cases:
+  - id: COMPLETE-01
+    input: "业务场景=Enterprise RAG assistant；峰值并发=80；延迟SLO=1800ms；知识规模=2 TB；数据分类=INTERNAL；部署边界=private-network；预算范围=CNY 1M-2M；预算周期=annual"
+    expected_facts: {business_scenario: "Enterprise RAG assistant", peak_concurrency: 80, latency_slo_ms: 1800, knowledge_volume: "2 TB", data_classification: INTERNAL, deployment_constraints: [private-network]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: COMPLETE-02
+    input: "业务场景=Customer support Agent；峰值并发=120；延迟SLO=900ms；数据分类=CONFIDENTIAL；数据驻留=CN；部署边界=hybrid-cloud"
+    expected_facts: {business_scenario: "Customer support Agent", peak_concurrency: 120, latency_slo_ms: 900, data_classification: CONFIDENTIAL, data_residency: CN, deployment_constraints: [hybrid-cloud]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: COMPLETE-03
+    input: "业务场景=Policy knowledge assistant；峰值并发=35；延迟SLO=2500ms；数据分类=INTERNAL；部署边界=on-premises"
+    expected_facts: {business_scenario: "Policy knowledge assistant", peak_concurrency: 35, latency_slo_ms: 2500, data_classification: INTERNAL, deployment_constraints: [on-premises]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: COMPLETE-04
+    input: "业务场景=Code review Agent；峰值并发=24；延迟SLO=4000ms；数据分类=INTERNAL；部署边界=private-network"
+    expected_facts: {business_scenario: "Code review Agent", peak_concurrency: 24, latency_slo_ms: 4000, data_classification: INTERNAL, deployment_constraints: [private-network]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: COMPLETE-05
+    input: "业务场景=企业知识检索助手；峰值并发=60；延迟SLO=1500ms；知识规模=800 GB；数据分类=RESTRICTED；数据驻留=CN；部署边界=on-premises"
+    expected_facts: {business_scenario: "企业知识检索助手", peak_concurrency: 60, latency_slo_ms: 1500, knowledge_volume: "800 GB", data_classification: RESTRICTED, data_residency: CN, deployment_constraints: [on-premises]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: COMPLETE-06
+    input: "业务场景=IT helpdesk Agent；峰值并发=45；延迟SLO=1200ms；数据分类=INTERNAL；部署边界=hybrid-cloud"
+    expected_facts: {business_scenario: "IT helpdesk Agent", peak_concurrency: 45, latency_slo_ms: 1200, data_classification: INTERNAL, deployment_constraints: [hybrid-cloud]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: COMPLETE-07
+    input: "业务场景=Contract review Agent；峰值并发=18；延迟SLO=5000ms；数据分类=CONFIDENTIAL；数据驻留=private-datacenter；部署边界=on-premises"
+    expected_facts: {business_scenario: "Contract review Agent", peak_concurrency: 18, latency_slo_ms: 5000, data_classification: CONFIDENTIAL, data_residency: private-datacenter, deployment_constraints: [on-premises]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: COMPLETE-08
+    input: "业务场景=Manufacturing RAG copilot；峰值并发=28；延迟SLO=2200ms；知识规模=12 million documents；数据分类=INTERNAL；部署边界=edge-datacenter；国产化=true"
+    expected_facts: {business_scenario: "Manufacturing RAG copilot", peak_concurrency: 28, latency_slo_ms: 2200, knowledge_volume: "12 million documents", data_classification: INTERNAL, deployment_constraints: [edge-datacenter]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: COMPLETE-09
+    input: "业务场景=Medical triage Agent；峰值并发=52；延迟SLO=1000ms；数据分类=SENSITIVE；数据驻留=CN；部署边界=private-cloud"
+    expected_facts: {business_scenario: "Medical triage Agent", peak_concurrency: 52, latency_slo_ms: 1000, data_classification: SENSITIVE, data_residency: CN, deployment_constraints: [private-cloud]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: COMPLETE-10
+    input: "业务场景=Retail support Agent；峰值并发=300；延迟SLO=700ms；数据分类=PUBLIC；部署边界=public-cloud"
+    expected_facts: {business_scenario: "Retail support Agent", peak_concurrency: 300, latency_slo_ms: 700, data_classification: PUBLIC, deployment_constraints: [public-cloud]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: COMPLETE-11
+    input: "业务场景=Finance RAG analyst；峰值并发=40；延迟SLO=2000ms；知识规模=4 TB；数据分类=RESTRICTED；数据驻留=CN；部署边界=private-cloud"
+    expected_facts: {business_scenario: "Finance RAG analyst", peak_concurrency: 40, latency_slo_ms: 2000, knowledge_volume: "4 TB", data_classification: RESTRICTED, data_residency: CN, deployment_constraints: [private-cloud]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: COMPLETE-12
+    input: "业务场景=HR onboarding Agent；峰值并发=16；延迟SLO=3000ms；数据分类=INTERNAL；部署边界=company-cloud；预算范围=CNY 300K-500K；预算周期=annual"
+    expected_facts: {business_scenario: "HR onboarding Agent", peak_concurrency: 16, latency_slo_ms: 3000, data_classification: INTERNAL, deployment_constraints: [company-cloud]}
+    expected_missing: []
+    expected_question_ids: []
+    expected_route: RESEARCH
+  - id: MISSING-01
+    input: "峰值并发=20；延迟SLO=1800ms；数据分类=INTERNAL；部署边界=private-cloud"
+    expected_facts: {peak_concurrency: 20, latency_slo_ms: 1800, data_classification: INTERNAL, deployment_constraints: [private-cloud]}
+    expected_missing: [business_scenario]
+    expected_question_ids: [4c9094c6-b716-5de9-97e6-71833ee69d97]
+    expected_route: CLARIFY
+  - id: MISSING-02
+    input: "业务场景=Support Agent；延迟SLO=1200ms；数据分类=INTERNAL；部署边界=hybrid-cloud"
+    expected_facts: {business_scenario: "Support Agent", latency_slo_ms: 1200, data_classification: INTERNAL, deployment_constraints: [hybrid-cloud]}
+    expected_missing: [peak_concurrency]
+    expected_question_ids: [6c75bed4-0b6d-58b7-be36-cfc4fe6b7407]
+    expected_route: CLARIFY
+  - id: MISSING-03
+    input: "业务场景=Support Agent；峰值并发=30；数据分类=INTERNAL；部署边界=hybrid-cloud"
+    expected_facts: {business_scenario: "Support Agent", peak_concurrency: 30, data_classification: INTERNAL, deployment_constraints: [hybrid-cloud]}
+    expected_missing: [latency_slo_ms]
+    expected_question_ids: [0c01c21c-4534-587a-8ff0-9b32686a83cd]
+    expected_route: CLARIFY
+  - id: MISSING-04
+    input: "业务场景=Support Agent；峰值并发=30；延迟SLO=1200ms；部署边界=hybrid-cloud"
+    expected_facts: {business_scenario: "Support Agent", peak_concurrency: 30, latency_slo_ms: 1200, deployment_constraints: [hybrid-cloud]}
+    expected_missing: [data_classification]
+    expected_question_ids: [b039a7c2-a02e-52a3-87c4-b1ba3ba023ba]
+    expected_route: CLARIFY
+  - id: MISSING-05
+    input: "业务场景=Support Agent；峰值并发=30；延迟SLO=1200ms；数据分类=INTERNAL"
+    expected_facts: {business_scenario: "Support Agent", peak_concurrency: 30, latency_slo_ms: 1200, data_classification: INTERNAL}
+    expected_missing: [deployment_constraints]
+    expected_question_ids: [81e4a978-57df-5d4e-95c5-3d2f06cf87c0]
+    expected_route: CLARIFY
+  - id: MISSING-06
+    input: "业务场景=Enterprise RAG assistant；峰值并发=80；延迟SLO=1800ms；数据分类=INTERNAL；部署边界=private-network"
+    expected_facts: {business_scenario: "Enterprise RAG assistant", peak_concurrency: 80, latency_slo_ms: 1800, data_classification: INTERNAL, deployment_constraints: [private-network]}
+    expected_missing: [knowledge_volume]
+    expected_question_ids: [b4846fd1-e846-5a93-a35b-bddaa1c08596]
+    expected_route: CLARIFY
+  - id: MISSING-07
+    input: "业务场景=Contract Agent；峰值并发=18；延迟SLO=3000ms；数据分类=CONFIDENTIAL；部署边界=on-premises"
+    expected_facts: {business_scenario: "Contract Agent", peak_concurrency: 18, latency_slo_ms: 3000, data_classification: CONFIDENTIAL, deployment_constraints: [on-premises]}
+    expected_missing: [data_residency]
+    expected_question_ids: [43b2622b-44de-5227-a647-5e1d364aa26c]
+    expected_route: CLARIFY
+  - id: MISSING-08
+    input: "业务场景=Support Agent；峰值并发=30；延迟SLO=1200ms；数据分类=INTERNAL；部署边界=hybrid-cloud；预算范围=CNY 500K-1M"
+    expected_facts: {business_scenario: "Support Agent", peak_concurrency: 30, latency_slo_ms: 1200, data_classification: INTERNAL, deployment_constraints: [hybrid-cloud], budget_range: "CNY 500K-1M"}
+    expected_missing: [budget_period]
+    expected_question_ids: [86a99c4b-270f-545e-b823-fbbb013828d3]
+    expected_route: CLARIFY
+  - id: MISSING-09
+    input: "业务场景=Support Agent；数据分类=INTERNAL；部署边界=hybrid-cloud"
+    expected_facts: {business_scenario: "Support Agent", data_classification: INTERNAL, deployment_constraints: [hybrid-cloud]}
+    expected_missing: [peak_concurrency, latency_slo_ms]
+    expected_question_ids: [6c75bed4-0b6d-58b7-be36-cfc4fe6b7407, 0c01c21c-4534-587a-8ff0-9b32686a83cd]
+    expected_route: CLARIFY
+  - id: MISSING-10
+    input: "峰值并发=30；延迟SLO=1200ms；数据分类=INTERNAL"
+    expected_facts: {peak_concurrency: 30, latency_slo_ms: 1200, data_classification: INTERNAL}
+    expected_missing: [business_scenario, deployment_constraints]
+    expected_question_ids: [4c9094c6-b716-5de9-97e6-71833ee69d97, 81e4a978-57df-5d4e-95c5-3d2f06cf87c0]
+    expected_route: CLARIFY
