@@ -163,7 +163,7 @@ uv run pytest tests/unit tests/integration -v -m "integration or not integration
 ## 完成后交接检查
 
 - [x] 全部阻塞项完成后已运行完整阶段 0 验证矩阵，确认无回归。
-- [ ] 以聚焦提交收尾，提交信息沿用 `fix:` / `docs:` 前缀惯例。
+- [x] 已以两个聚焦提交收尾：`fbe0f30`（test）与 `5376866`（docs）。
 
 ---
 
@@ -204,6 +204,6 @@ uv run pytest tests/unit tests/integration -v -m "integration or not integration
 - [x] Web Test、Typecheck、Build 全绿（2 files / 4 tests）；
 - [x] 隔离 Compose Smoke 通过（四服务健康 + 创建项目 + 空 Run `status=INTAKE` `version=1`）；
 - [x] 文档与实现一致性检查（Node 24、真实接口、单按钮交互一致）；
-- [ ] `git diff --check` 与工作树清洁（`docs/review/` 纳入 Git 后提交评审材料）。
+- [x] `git diff --check` 通过且工作树清洁；`docs/review/` 已纳入 Git。
 
 > 范围约束沿用清单顶部声明：不得引入阶段 1 行为（状态迁移、乐观锁更新路径、LangGraph 等）。

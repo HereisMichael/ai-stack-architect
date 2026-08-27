@@ -1,7 +1,7 @@
 # AI Stack Architect 阶段 0 评审收尾实施计划
 
 > 日期：2026-08-27
-> 状态：COMPLETE_PENDING_REVIEW
+> 状态：REVIEW_PASSED_AWAITING_OPERATOR_CLOSE
 > 基准：`feat/phase-0-foundation@1e6ed48`
 > 规范输入：`docs/review/phase-0-adjudicated-changes.md`
 
@@ -114,4 +114,4 @@ try {
 
 ## 执行结果
 
-阻塞项 P0-1、P0-3、P0-5、P0-6、P0-7、P0-8 已按本计划实施；P0-2 降级为可选加固，P0-4 延至阶段 1。完整验证证据与 Docker Hub 网络例外记录见 [`docs/review/phase-0-adjudicated-changes.md`](../../review/phase-0-adjudicated-changes.md#实施与验证结果)。当前仅剩聚焦提交与跨个体 review。
+阻塞项 P0-1、P0-3、P0-5、P0-6、P0-7、P0-8 已按本计划实施；P0-2 降级为可选加固，P0-4 延至阶段 1。完整验证证据与 Docker Hub 网络例外记录见 [`docs/review/phase-0-adjudicated-changes.md`](../../review/phase-0-adjudicated-changes.md#实施与验证结果)。聚焦提交与跨个体 review 均已完成，当前仅待 co-creator 正式关闭阶段 0。

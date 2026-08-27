@@ -2,7 +2,7 @@
 
 > 评审日期：2026-08-26
 > 评审范围：阶段 0 全部实现（`feat/phase-0-foundation` 分支，提交 `1e6ed48`）对照设计规格
-> 评审结论：**通过**；阻塞修正项已由 Codex 实施并通过验证矩阵，待跨个体 review
+> 评审结论：**通过**；阻塞修正项已由 Codex 实施并通过验证矩阵及跨个体 review，待 co-creator 正式关闭阶段 0
 > 更新：2026-08-26 补充双轴最终评审（见 [phase-0-final-review.md](./phase-0-final-review.md)），新增修正项 P0-5～P0-8
 > 执行裁决：2026-08-27 经研发与产品复核形成 [phase-0-adjudicated-changes.md](./phase-0-adjudicated-changes.md)；与原始发现冲突时以裁决文件为准
 > 依据文档：
