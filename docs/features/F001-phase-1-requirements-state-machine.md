@@ -78,6 +78,8 @@ created: 2026-08-28
 1. `compose.yaml` 的 `${REDIS_URL:-redis://redis:6379/0}` 会吸收宿主全局 `REDIS_URL=redis://localhost:6399`（Clowder 生产 Redis）并注入 API 容器，使按计划原样命令的验收栈 health 503 不可复现；本次容器内 `localhost` 不可达恰好隔离，且只读探测 6399 未见 AI Stack 数据残留，但该劫持风险应在验收命令中显式钉死 `REDIS_URL=redis://redis:6379/0`（CI 亦然），或让 compose 对该值使用固定内部地址。
 2. `NEXT_PUBLIC_API_BASE_URL` 使用 `localhost` 时，Windows + Chromium 会解析为 `::1`（IPv6），而 compose 仅将端口绑定到 `127.0.0.1`（IPv4），导致页面「服务未就绪」。验收命令应显式使用 `http://127.0.0.1:18000`。此二项均为验收环境命令的加固项，建议回写计划 Task 12 验证矩阵命令。
 
+**已执行（2026-08-28 缅因猫）**：compose.yaml 第 35 行已改为固定内部地址 `redis://redis:6379/0`（从源头消除宿主全局 `REDIS_URL` 劫持，CI 与本地命令均不再需要显式钉死）；计划 Task 12 验证矩阵命令已改用 `127.0.0.1` 并附原因注释。
+
 ## Dependencies
 
 - [设计规格 §16.1](../superpowers/specs/2026-08-25-ai-stack-architect-design.md#阶段-1需求建模与状态机第-1-周)

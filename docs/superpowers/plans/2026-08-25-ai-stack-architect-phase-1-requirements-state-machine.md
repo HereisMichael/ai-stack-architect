@@ -436,12 +436,14 @@ pnpm install --frozen-lockfile
 pnpm test:web
 pnpm typecheck:web
 pnpm build:web
+# REDIS_URL 已在 compose.yaml 固定为容器内部地址（redis://redis:6379/0），宿主全局 REDIS_URL 无法劫持 API 容器（与 Clowder 生产 Redis 6399 隔离）
+# 使用 127.0.0.1 而非 localhost：Windows + Chromium 会把 localhost 解析为 ::1（IPv6），而 compose 仅绑定 IPv4，导致页面「服务未就绪」
 $env:API_PORT = '18000'
 $env:WEB_PORT = '13000'
-$env:NEXT_PUBLIC_API_BASE_URL = 'http://localhost:18000'
-$env:WEB_ORIGIN = 'http://localhost:13000'
-$env:SMOKE_API_BASE_URL = 'http://localhost:18000'
-$env:SMOKE_WEB_BASE_URL = 'http://localhost:13000'
+$env:NEXT_PUBLIC_API_BASE_URL = 'http://127.0.0.1:18000'
+$env:WEB_ORIGIN = 'http://127.0.0.1:13000'
+$env:SMOKE_API_BASE_URL = 'http://127.0.0.1:18000'
+$env:SMOKE_WEB_BASE_URL = 'http://127.0.0.1:13000'
 docker compose -p ai-stack-phase1-acceptance up --build --detach --wait
 uv run python scripts/smoke.py
 docker compose -p ai-stack-phase1-acceptance ps --all

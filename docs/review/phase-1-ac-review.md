@@ -104,7 +104,7 @@ created: 2026-08-28
 - **测试矩阵复跑**：Python 68 非 Docker（unit 56 + contract/graph/security/evals 12）+ Integration 25（Testcontainers，含三 failpoint crash matrix、`RECOVERY_INCONSISTENT` 负向、幂等顺序、Checkpointer 真实 contract）+ Compose contract 6 + Web 9 + `tsc --noEmit` + Next 生产构建——全部通过，与 implementer 声明一致（110 个自动化场景）。
 - **正式 Compose 验收（关闭 AC-01/15 外部例外）**：Docker Hub 恢复后，`docker compose -p ai-stack-phase1-review up --build --detach --wait` 四服务 healthy（迁移 0001→0003 完整执行）；正式栈 `scripts/smoke.py` 通过（`INTAKE→CLARIFY→RESEARCH`、Run v3、Requirement v2、`DEMO_UNVERIFIED`、phase2_calls=0）；正式栈 Playwright 2/2 通过（澄清闭环 + 409 草稿保留，真实 Chromium）。
 - **静态审查**（workflow 顺序/幂等短路、UoW 单事务/行锁/版本条件更新、Graph 领域权威、0003 迁移 DB 约束、错误层安全 envelope、sanitizer seam、API 三能力、Workbench 409/双版本/DEMO 投影、e2e 断言）与 INV-01～16 逐项吻合。
-- **发现（非阻塞，环境加固建议）**：① compose `${REDIS_URL:-...}` 会被宿主全局 `REDIS_URL=redis://localhost:6399`（Clowder 生产 Redis）劫持，验收命令应显式钉死 `REDIS_URL=redis://redis:6379/0`；只读探测确认 6399 无 AI Stack 数据残留。② `NEXT_PUBLIC_API_BASE_URL=localhost` 在 Windows+Chromium 走 `::1` 而 compose 仅绑 IPv4，应显式用 `127.0.0.1`。两项均建议回写计划 Task 12 验证矩阵命令，不阻塞本阶段关闭。
+- **发现（非阻塞，环境加固建议）**：① compose `${REDIS_URL:-...}` 会被宿主全局 `REDIS_URL=redis://localhost:6399`（Clowder 生产 Redis）劫持，验收命令应显式钉死 `REDIS_URL=redis://redis:6379/0`；只读探测确认 6399 无 AI Stack 数据残留。② `NEXT_PUBLIC_API_BASE_URL=localhost` 在 Windows+Chromium 走 `::1` 而 compose 仅绑 IPv4，应显式用 `127.0.0.1`。两项均建议回写计划 Task 12 验证矩阵命令，不阻塞本阶段关闭。**已执行（2026-08-28）**：compose.yaml 固定内部地址 `redis://redis:6379/0`（消除劫持类风险，CI 亦然）；计划 Task 12 矩阵改用 `127.0.0.1` 并注明原因。
 
 verdict：`ACCEPTANCE_INCOMPLETE` → `APPROVED`。F001 AC-01～AC-16 全部勾选，Status 更新为 closed。
 
