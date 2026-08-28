@@ -10,7 +10,7 @@ created: 2026-08-28
 > Specification review target: `0d08339` + 修订提交 `d29b92b`
 > Implementation candidate: 分支 `feat/phase-1-requirements-state-machine`，HEAD `59c1378`
 > Current implementation verdict: `APPROVED`（2026-08-28 独立复核签署，见「实现复核签署」）
-> Next gate: Phase 1 关闭；正式 Compose 验收例外已由 reviewer 在 registry 恢复后复验关闭
+> Next gate: Phase 1 已关闭（2026-08-28 co-creator 批准，见[关闭记录](../superpowers/plans/2026-08-28-ai-stack-architect-phase-1-review-closeout.md)）；正式 Compose 验收例外已由 reviewer 在 registry 恢复后复验关闭
 
 ## 评审结论
 

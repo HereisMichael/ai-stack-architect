@@ -8,7 +8,7 @@ created: 2026-08-28
 
 # F001：阶段 1 需求建模与状态机
 
-> Status: closed（2026-08-28 独立复核通过） | Owner: @opus
+> Status: closed（2026-08-28 独立复核通过，co-creator 批准里程碑关闭；见[关闭记录](../superpowers/plans/2026-08-28-ai-stack-architect-phase-1-review-closeout.md)） | Owner: @opus
 
 ## Why
 
