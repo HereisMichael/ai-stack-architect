@@ -6,12 +6,12 @@ AI Stack Architect 从业务目标、数据边界、SLO、预算和技术约束�
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-276EF1?style=flat-square)](pyproject.toml)
 [![Node.js 24](https://img.shields.io/badge/Node.js-24-0E8F78?style=flat-square)](apps/web/package.json)
-[![Phase 1](https://img.shields.io/badge/Phase%201-ACCEPTANCE-F29D38?style=flat-square)](docs/features/F001-phase-1-requirements-state-machine.md)
+[![Phase 1](https://img.shields.io/badge/Phase%201-CLOSED-0E8F78?style=flat-square)](docs/features/F001-phase-1-requirements-state-machine.md)
 [![Policy](https://img.shields.io/badge/Requirement%20Policy-phase1--v1-55D893?style=flat-square)](tests/fixtures/phase1_requirement_cases.yaml)
 
 ![AI Stack Architect Trace Blueprint](docs/architecture-visuals/assets/ai-stack-architect-blueprint.svg)
 
-当前仓库是阶段 1 实现候选：AC-01～AC-15 已进入验收，等待独立 reviewer 完成 AC-16 后关闭阶段。
+阶段 1 已关闭：AC-01～AC-16、独立实现复核、正式 Compose 验收和最终 SHA `878c315` 的远端 CI 均已通过；关闭依据见[阶段 1 关闭记录](docs/superpowers/plans/2026-08-28-ai-stack-architect-phase-1-review-closeout.md)。
 
 ## 阶段 1 证明了什么
 
@@ -191,7 +191,7 @@ API 会先执行 Alembic，再幂等初始化 PostgreSQL Checkpointer，最后�
 ## 路线图
 
 1. 阶段 0：工程骨架与可运行闭环（已关闭）；
-2. 阶段 1：需求建模、LangGraph 状态机、澄清与恢复（独立验收中）；
+2. 阶段 1：需求建模、LangGraph 状态机、澄清与恢复（已关闭）；
 3. 阶段 2：知识导入、混合检索、Evidence Snapshot 与引用校验；
 4. 阶段 3：显存、KV Cache、吞吐、节点、兼容性和 TCO 工具；
 5. 阶段 4：三类部署方案、质量门与正式 HITL；

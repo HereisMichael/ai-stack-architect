@@ -1,7 +1,7 @@
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.dialects.postgresql import JSONB
 from testcontainers.postgres import PostgresContainer
 
@@ -63,6 +63,55 @@ def test_existing_phase_zero_database_upgrades_tenant_relationship() -> None:
 
         command.upgrade(config, "head")
         assert has_composite_tenant_relationship(database_url)
+
+
+@pytest.mark.integration
+def test_upgrade_discovers_non_default_project_foreign_key_name() -> None:
+    with PostgresContainer("pgvector/pgvector:pg16", driver="psycopg") as postgres:
+        database_url = postgres.get_connection_url()
+        config = migration_config(database_url)
+
+        command.upgrade(config, "0001_phase0")
+        engine = create_engine(database_url)
+        try:
+            with engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "ALTER TABLE agent_runs RENAME CONSTRAINT "
+                        "agent_runs_project_id_fkey TO legacy_runs_project_fk"
+                    )
+                )
+        finally:
+            engine.dispose()
+
+        command.upgrade(config, "head")
+        assert has_composite_tenant_relationship(database_url)
+
+
+@pytest.mark.integration
+def test_tenant_relationship_upgrade_rejects_missing_legacy_foreign_key() -> None:
+    with PostgresContainer("pgvector/pgvector:pg16", driver="psycopg") as postgres:
+        database_url = postgres.get_connection_url()
+        config = migration_config(database_url)
+
+        command.upgrade(config, "0001_phase0")
+        engine = create_engine(database_url)
+        try:
+            with engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "ALTER TABLE agent_runs DROP CONSTRAINT "
+                        "agent_runs_project_id_fkey"
+                    )
+                )
+        finally:
+            engine.dispose()
+
+        with pytest.raises(
+            RuntimeError,
+            match=r"Expected exactly one .* found 0",
+        ):
+            command.upgrade(config, "head")
 
 
 @pytest.mark.integration

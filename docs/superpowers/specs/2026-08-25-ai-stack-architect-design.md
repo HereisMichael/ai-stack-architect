@@ -8,7 +8,7 @@ created: 2026-08-25
 # AI Stack Architect 设计规格
 
 > 日期：2026-08-25  
-> 状态：总体设计已确认；阶段 0 已关闭；阶段 1 已按独立评审修订，等待聚焦复核后开工
+> 状态：总体设计已确认；阶段 0、阶段 1 已关闭；阶段 2 可从冻结基线 `878c315` 开始规划
 > 目标周期：4–6 周  
 > 目标岗位：AI 解决方案架构师 / 售前 SA
 
@@ -526,7 +526,7 @@ pgvector 保存知识分块向量。Redis 用于短期缓存、SSE 事件分发�
 #### 16.1.1 评审状态与范围依据
 
 > 目标确认日期：2026-08-28
-> 当前状态：`FOCUSED_REVIEW_PASSED`（独立复核签署见 [phase-1-ac-review.md](../../review/phase-1-ac-review.md)），可创建 worktree 开工
+> 当前状态：`CLOSED`（AC-01～AC-16、独立实现复核与最终 CI 均已通过；见 [phase-1-ac-review.md](../../review/phase-1-ac-review.md) 与[关闭记录](../plans/2026-08-28-ai-stack-architect-phase-1-review-closeout.md)）
 > 强制输入：[阶段 1 前置项](../../review/phase-1-preconditions.md)
 > 验收真相源：[F001](../../features/F001-phase-1-requirements-state-machine.md)
 > 实施计划：[Phase 1 Requirement Modeling and State Machine Implementation Plan](../plans/2026-08-25-ai-stack-architect-phase-1-requirements-state-machine.md)

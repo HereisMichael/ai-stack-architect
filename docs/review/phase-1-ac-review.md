@@ -8,9 +8,9 @@ created: 2026-08-28
 # 阶段 1 规格与验收标准评审
 
 > Specification review target: `0d08339` + 修订提交 `d29b92b`
-> Implementation candidate: 分支 `feat/phase-1-requirements-state-machine`，HEAD `59c1378`
+> Implementation candidate: 初始实现候选 `59c1378`；最终关闭基线 `878c315`
 > Current implementation verdict: `APPROVED`（2026-08-28 独立复核签署，见「实现复核签署」）
-> Next gate: Phase 1 已关闭（2026-08-28 co-creator 批准，见[关闭记录](../superpowers/plans/2026-08-28-ai-stack-architect-phase-1-review-closeout.md)）；正式 Compose 验收例外已由 reviewer 在 registry 恢复后复验关闭
+> Next gate: Phase 1 已关闭（2026-08-28 co-creator 批准，见[关闭记录](../superpowers/plans/2026-08-28-ai-stack-architect-phase-1-review-closeout.md)）；最终 SHA 的 CI run `33151353534` 三个 job 全部成功
 
 ## 评审结论
 
@@ -66,13 +66,13 @@ created: 2026-08-28
 
 | ID | 原问题 | 最终处置 | 状态 |
 |---|---|---|---|
-| B1 | Run 与 Checkpoint 只有“不一致 Fail-Closed”，没有普通崩溃恢复协议 | 引入 Transition Command journal；定义 committed invariant、可恢复 pending 差异与无 journal 的 `RECOVERY_INCONSISTENT` | 已写入规格，待复核 |
-| B2 | Project、Run、RequirementSpec 三套版本与 `expected_version` 含义混淆 | Project 版本只管元数据；Run 使用 `expected_run_version`；Project 范围需求序列使用 `base_requirement_version`；Run 固定绑定需求版本 | 已写入规格，待复核 |
-| B3 | 幂等重放与版本冲突可能同时命中 | 先按 `(tenant_id, run_id, command_id)` 判幂等，再校验版本；同键异载荷明确冲突 | 已写入规格，待复核 |
-| B4 | Critical Missing Field 与“最小澄清”不可复现、不可量化 | 使用带适用条件和决策影响的 `CriticalFieldPolicy`，不采用全局必填清单；以总体 Golden Dataset 的 12+10 Phase 1 投影集验收 | 已写入规格与 F001，待复核 |
-| B5 | “保存原始输入”与入口脱敏冲突；演示身份未进入 AC | “原始输入”收窄为入口脱敏后的业务表达；不建设未脱敏原文仓库；澄清记录固定 `DEMO_UNVERIFIED` | 已写入规格与 F001，待复核 |
-| B6 | Schema 错误零推进没有关闭条件 | 固定最多一次定向修复；失败后保持最后公开状态和版本，不创建需求版本，`ANALYZE` 不得持久化或对外暴露 | 已写入规格与 F001，待复核 |
-| B7 | Workbench 要求状态轨迹，却将完整时间线排在 Phase 5 | Phase 1 只展示当前公开状态、双版本、待答问题和恢复结果；完整持久化时间线留在 Phase 5 | 已写入规格，待复核 |
+| B1 | Run 与 Checkpoint 只有“不一致 Fail-Closed”，没有普通崩溃恢复协议 | 引入 Transition Command journal；定义 committed invariant、可恢复 pending 差异与无 journal 的 `RECOVERY_INCONSISTENT` | 复核通过 |
+| B2 | Project、Run、RequirementSpec 三套版本与 `expected_version` 含义混淆 | Project 版本只管元数据；Run 使用 `expected_run_version`；Project 范围需求序列使用 `base_requirement_version`；Run 固定绑定需求版本 | 复核通过 |
+| B3 | 幂等重放与版本冲突可能同时命中 | 先按 `(tenant_id, run_id, command_id)` 判幂等，再校验版本；同键异载荷明确冲突 | 复核通过 |
+| B4 | Critical Missing Field 与“最小澄清”不可复现、不可量化 | 使用带适用条件和决策影响的 `CriticalFieldPolicy`，不采用全局必填清单；以总体 Golden Dataset 的 12+10 Phase 1 投影集验收 | 复核通过 |
+| B5 | “保存原始输入”与入口脱敏冲突；演示身份未进入 AC | “原始输入”收窄为入口脱敏后的业务表达；不建设未脱敏原文仓库；澄清记录固定 `DEMO_UNVERIFIED` | 复核通过 |
+| B6 | Schema 错误零推进没有关闭条件 | 固定最多一次定向修复；失败后保持最后公开状态和版本，不创建需求版本，`ANALYZE` 不得持久化或对外暴露 | 复核通过 |
+| B7 | Workbench 要求状态轨迹，却将完整时间线排在 Phase 5 | Phase 1 只展示当前公开状态、双版本、待答问题和恢复结果；完整持久化时间线留在 Phase 5 | 复核通过 |
 
 ## 不采纳的候选修法
 
@@ -85,13 +85,13 @@ created: 2026-08-28
 
 ## 聚焦复核清单
 
-- [ ] F001 AC-01～AC-16 与设计规格 §16.1.8 一致；
-- [ ] Transition Command journal 的恢复协议没有把 Checkpoint 误升为业务事实源；
-- [ ] Run 与 RequirementSpec 的多版本、多 Run 语义无歧义；
-- [ ] 幂等判定先于乐观锁，且同键异载荷不可重放；
-- [ ] `ANALYZE` 未进入公开状态或数据库状态约束；
-- [ ] 未脱敏原值不存在任何持久化、日志与错误路径；
-- [ ] 实施计划覆盖前置项 P1-1～P1-4、状态对象三件套与全部 AC。
+- [x] F001 AC-01～AC-16 与设计规格 §16.1.8 一致；
+- [x] Transition Command journal 的恢复协议没有把 Checkpoint 误升为业务事实源；
+- [x] Run 与 RequirementSpec 的多版本、多 Run 语义无歧义；
+- [x] 幂等判定先于乐观锁，且同键异载荷不可重放；
+- [x] `ANALYZE` 未进入公开状态或数据库状态约束；
+- [x] 未脱敏原值不存在任何持久化、日志与错误路径；
+- [x] 实施计划覆盖前置项 P1-1～P1-4、状态对象三件套与全部 AC。
 
 ## 下一步
 
@@ -127,3 +127,7 @@ verdict：`ACCEPTANCE_INCOMPLETE` → `APPROVED`。F001 AC-01～AC-16 全部勾�
 **verdict 更新**：`REQUEST_CHANGES_REMEDIATION_DRAFTED` → `APPROVE_FOR_IMPLEMENTATION`，签署于候选 SHA `d29b92b`。后续实现复核按计划 Task 12 步骤 8 另行发起，届时再勾选 AC-16。
 
 [缅因猫/糯米/deepseek-v4-flash🐾]
+
+## 最终关闭证据补充（2026-08-29）
+
+最终关闭复核提交为 `878c315`。其对应 GitHub Actions run `33151353534` 在同一 SHA 上完成 Python 全验证矩阵、Web 行为/类型/生产构建和隔离四服务 Compose Smoke 三个 job；Playwright 2/2 均一次通过，未再次出现早期 run 中的单次 `createRun` 404。该结果补强最终 SHA 的环境证据，不改写上方独立 reviewer 对初始候选 `59c1378` 的历史签署。

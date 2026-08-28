@@ -1,3 +1,10 @@
+---
+feature_ids: []
+topics: [phase-0, review, fixes]
+doc_kind: review
+created: 2026-08-26
+---
+
 # 阶段 0 修正项（人工裁决后执行）
 
 > 分支：`feat/phase-0-foundation`
@@ -24,7 +31,7 @@
 
 ## P0-2（🟡 中）加固 0002 迁移对自动生成外键名的依赖
 
-- [ ] 非阻塞可选加固，本批不实施
+- [x] 已在阶段 1 关闭后的加固分支完成
 
 **人工裁决：** 当前规范升级路径由不可变的 0001 决定，且旧库逐版升级已有集成测试保护；本项不阻塞阶段 0 关闭。未来迁移应在创建约束时显式命名。
 
@@ -44,6 +51,8 @@
 uv run pytest tests/integration/test_migrations.py -v -m integration
 ```
 全部通过，且空库安装与旧库逐版升级两条路径均为绿色。
+
+**实施结果：** 迁移现按源表、目标表、列关系和当前 schema 从 PostgreSQL 系统目录发现旧外键名称；找不到唯一候选时显式失败。新增真实 PostgreSQL 集成测试覆盖非默认约束名升级路径，并保留 0001 不变。完整根因与 Red→Green 证据见 `docs/bug-report/migration-0002-generated-fk-name/bug-report.md`。
 
 ---
 
@@ -66,9 +75,11 @@ uv run pytest tests/integration/test_migrations.py -v -m integration
 
 ## P0-4（🟢 低，可选）领域对象与 ORM 行显式映射
 
-- [ ] 延至阶段 1（非阻塞）
+- [x] 已在阶段 1 前置提交 `316acbf` 完成
 
 **人工裁决：** 在 `RequirementSpec` 等大契约进入持久化层前完成；本批不修改 Repository。
+
+**实施结果：** `316acbf` 新增独立 `mappers.py` 和逐字段单元测试，Repository 不再通过 `**model_dump()` 隐式构造 ORM 行；该项不再是遗留任务。
 
 **问题：** `packages/persistence/src/ai_stack_persistence/repositories.py` 中 `ProjectRow(**project.model_dump())` 依赖领域模型与 ORM 行字段名隐式对齐。当前 5 个字段可控，但阶段 1 引入 `RequirementSpec` 等大契约后该模式会迅速腐化。
 
@@ -176,9 +187,9 @@ uv run pytest tests/unit tests/integration -v -m "integration or not integration
 | 项 | 处置 | 阻塞阶段 0 关闭 | 说明 |
 |---|---|---|---|
 | P0-1 租户头信任声明 | **采纳** | 是 | 独立完成，不依赖尚未批准的 MVP 信任契约；README + 规格 §13.3 各加一段，互相引用 |
-| P0-2 动态查外键名 | 降级为可选加固 | 否 | 0001 不可变，PostgreSQL 默认约束名在规范升级路径确定，现有升级测试已通过；未来迁移从创建时显式命名约束 |
+| P0-2 动态查外键名 | **阶段 1 关闭后已完成** | 否 | 0001 保持不可变；0002 按关系发现真实约束名，并由非默认名称升级测试保护 |
 | P0-3 Node 22→24 | **采纳** | 是 | 纯文档回写，不改实现（CI/Dockerfile/类型依赖已按 24 自洽） |
-| P0-4 显式 ORM 映射 | 延至阶段 1 | 否 | 当前字段少且稳定；RequirementSpec 等大契约进入前完成 |
+| P0-4 显式 ORM 映射 | **阶段 1 已完成** | 否 | `316acbf` 在 RequirementSpec 等大契约进入前完成显式 mapper 与测试 |
 | P0-5 PhaseZeroApi | **改写裁决** | 是 | 保留现有 `getHealth()`，不新增同义 `readiness()`，不添加无消费者的 `getRun()`；回写计划为真实接口（getHealth/createProject/startRun）；阶段 1 计划先定义"运行状态读取与恢复"的真实消费者，再选 GET/SSE/缓存接口，不提前固化方法名 |
 | P0-6 Smoke `version == 1` | **采纳** | 是 | `smoke.py` 增加断言；单测覆盖；补负向用例证明错误版本会失败 |
 | P0-7 单按钮交互 | **采纳** | 是 | 实现是用户已认可的改进，回写计划文档，不改代码 |
@@ -195,8 +206,8 @@ uv run pytest tests/unit tests/integration -v -m "integration or not integration
    - P0-6：`scripts/smoke.py` 增加 `assert run["version"] == 1`（创建返回与查询返回至少各一次）；`tests/unit/test_smoke_script.py` 同步覆盖；补错误版本失败的负向用例。
 3. **清理类**（并入断言提交或独立提交）：
    - P0-8：删除 `tests/fixtures/docker-anonymous/config.json`（目录一并清理），重跑集成测试确认无回归。
-4. **非阻塞项**（本批不做，仅标注）：
-   - P0-2：降级可选，不实施；P0-4：延至阶段 1。
+4. **原非阻塞项**（均已在后续完成）：
+   - P0-2：阶段 1 关闭后完成动态外键名发现与迁移测试；P0-4：阶段 1 已由 `316acbf` 完成。
 
 ### 关闭阶段 0 门禁（全部完成后由 Codex 报告）
 
