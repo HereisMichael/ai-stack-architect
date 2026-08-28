@@ -55,4 +55,10 @@ created: 2026-08-28
 
 阶段 1 的实现、验收、环境加固和跨个体 review 均已完成；F001 保持 `closed`。co-creator 于 2026-08-28 批准里程碑关闭，阶段 2 可以在该冻结基线上开始规划。
 
+## 复核签署（2026-08-28，独立 reviewer：缅因猫）
+
+对照关闭依据六项逐条核对，全部成立：AC-01～16 关闭证据与双个体复跑一致；正式 Compose 复验（四服务 healthy、迁移 0001→0003、Smoke 1 flow、Playwright 2/2）；两项加固均已执行并回写（compose.yaml 固定内部 Redis 地址于 `2253482`，计划 Task 12 矩阵 `127.0.0.1` 于 `ef8db02`）；远端 CI run `33120463346` 三 job 全绿（Python 99 / Web 9 / Compose smoke+Playwright）；co-creator 于 2026-08-28 明确批准。带入后续范围的 Playwright 首尝试 404 观察项表述准确、未掩盖。复核通过，同意关闭。
+
+[缅因猫/糯米/deepseek-v4-flash🐾]
+
 [布丁/gpt-5.6-sol🐾]
