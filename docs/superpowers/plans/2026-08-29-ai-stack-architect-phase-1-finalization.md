@@ -61,7 +61,7 @@ git diff --check
 
 预期：P0-2 不再显示为待实现；`878c315` 仍明确是功能关闭基线；`d055ef1` 明确是待远端复验和独立审核的维护候选；`git diff --check` 退出码为 0。
 
-- [ ] **步骤 5：提交计划收敛**
+- [x] **步骤 5：提交计划收敛**
 
 ```powershell
 git add docs/review/README.md docs/superpowers/plans/2026-08-25-ai-stack-architect-phase-1-requirements-state-machine.md docs/superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md
@@ -78,7 +78,7 @@ git commit -m "docs: close phase one maintenance plan gaps"
 - 输入：隔离分支 `codex/phase1-followup-hardening` 的已验证提交链。
 - 输出：本地与远端 `feat/phase-1-requirements-state-machine` 指向同一维护候选。
 
-- [ ] **步骤 1：在隔离分支复核状态**
+- [x] **步骤 1：在隔离分支复核状态**
 
 运行：
 
