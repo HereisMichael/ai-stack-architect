@@ -1,0 +1,213 @@
+---
+feature_ids: [F001]
+topics: [phase-1, finalization, quality-gate, review]
+doc_kind: implementation-plan
+created: 2026-08-29
+---
+
+# 阶段 1 最终收口实施计划
+
+> **供智能体执行：** 必须使用 `superpowers:executing-plans` 按任务执行；每一步用复选框记录，遇到外部权限、价值取舍或独立审核入口缺失时暂停，不得自行降低门禁。
+
+**目标：** 在不重开阶段 1 功能范围的前提下，完成关闭后维护补丁的文档收敛、可追溯提交链、远端干净环境 CI、独立审核与最终证据归档。
+
+**实现方式：** 阶段 1 功能关闭基线保持为 `878c315`；关闭后维护补丁从 `8854cda` 分出，代码与本地质量门候选为 `d055ef1`。先修正实施计划中的过时遗留项，再通过阶段 1 长期分支触发远端 CI；CI 证据归档后再对最终 SHA 发起独立审核，不用作者自检替代 reviewer。
+
+**技术栈：** Git、GitHub Actions、GitHub CLI、Markdown、Alembic、PostgreSQL 16、pytest、pnpm、Playwright、Docker Compose。
+
+**规格：** `docs/features/F001-phase-1-requirements-state-machine.md`、`docs/superpowers/plans/2026-08-25-ai-stack-architect-phase-1-requirements-state-machine.md`、`docs/review/phase-1-followup-quality-gate.md`。
+
+## 全局约束
+
+- 不修改不可变迁移 `0001_phase0.py`。
+- 不重开 F001 AC-01～AC-16，不把阶段 2 检索能力混入本轮。
+- Clowder 保留端口 3003/3004 不得占用；Redis 6399 不得连接，开发/测试使用 6398 或 Compose 内部 6379。
+- 作者不得自我评审；远端 CI 与独立 reviewer 必须绑定最终候选 SHA。
+- 文档使用中文与 YAML frontmatter；每次状态变化必须有 Git 提交或远端运行记录。
+
+---
+
+### 任务 1：收敛阶段 1 实施计划的遗留项状态
+
+**文件：**
+- 修改：`docs/superpowers/plans/2026-08-25-ai-stack-architect-phase-1-requirements-state-machine.md`
+- 修改：`docs/review/README.md`
+- 创建：`docs/superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md`
+
+**接口：**
+- 输入：关闭基线 `878c315`、维护候选 `d055ef1`、最终 CI run `33151353534`。
+- 输出：明确区分“阶段 1 功能关闭基线”与“关闭后维护候选”的计划真相源。
+
+- [x] **步骤 1：更新 §9.1 证据说明**
+
+保留 `878c315` 作为阶段 1 功能关闭基线，并补充 `d055ef1` 是关闭后维护候选，不能在独立审核与新 CI 前冒充新的冻结基线。
+
+- [x] **步骤 2：更新 §9.3 遗留项表**
+
+把“旧状态文档”和 P0-2 标记为已由 `d055ef1` 实施；P0-2 必须引用真实 PostgreSQL 非默认约束名与缺失约束测试。评审索引不得继续把 P0-2/P0-4 显示为延期。
+
+- [x] **步骤 3：更新 §9.4 最小检查**
+
+把已完成的文档与 P0-2 项勾选，新增维护候选的远端 CI、独立审核和最终证据归档门禁。
+
+- [x] **步骤 4：验证文档没有相互矛盾**
+
+运行：
+
+```powershell
+rg -n "P0-2|P0-4|d055ef1|878c315|33151353534|后续维护时" README.md docs/review/README.md docs/review/phase-0-fixes.md docs/review/phase-1-followup-quality-gate.md docs/superpowers/plans/2026-08-25-ai-stack-architect-phase-1-requirements-state-machine.md
+git diff --check
+```
+
+预期：P0-2 不再显示为待实现；`878c315` 仍明确是功能关闭基线；`d055ef1` 明确是待远端复验和独立审核的维护候选；`git diff --check` 退出码为 0。
+
+- [ ] **步骤 5：提交计划收敛**
+
+```powershell
+git add docs/review/README.md docs/superpowers/plans/2026-08-25-ai-stack-architect-phase-1-requirements-state-machine.md docs/superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md
+git commit -m "docs: close phase one maintenance plan gaps"
+```
+
+---
+
+### 任务 2：合并并同步阶段 1 长期分支
+
+**文件：** 无产品文件修改。
+
+**接口：**
+- 输入：隔离分支 `codex/phase1-followup-hardening` 的已验证提交链。
+- 输出：本地与远端 `feat/phase-1-requirements-state-machine` 指向同一维护候选。
+
+- [ ] **步骤 1：在隔离分支复核状态**
+
+运行：
+
+```powershell
+git status --short --branch
+git log -3 --oneline --decorate
+```
+
+预期：只有计划收敛提交领先本地阶段 1 分支，工作树无未提交变更。
+
+- [ ] **步骤 2：快进合并到本地阶段 1 分支**
+
+在主工作区执行：
+
+```powershell
+git merge --ff-only codex/phase1-followup-hardening
+```
+
+预期：无冲突快进；用户现有未跟踪文件保持不变。
+
+- [ ] **步骤 3：运行合并后聚焦验证**
+
+```powershell
+uv run pytest tests/integration/test_migrations.py -q -m integration
+git diff --check origin/feat/phase-1-requirements-state-machine...HEAD
+```
+
+预期：迁移专项 6/6 通过，差异格式检查通过。
+
+- [ ] **步骤 4：推送阶段 1 长期分支**
+
+```powershell
+git push origin feat/phase-1-requirements-state-machine
+```
+
+预期：远端分支更新到本地 HEAD；不强推、不改写历史。
+
+---
+
+### 任务 3：建立远端 CI 评审入口
+
+**文件：** 无产品文件修改。
+
+**接口：**
+- 输入：远端阶段 1 长期分支的维护候选 SHA。
+- 输出：针对 `main` 的新 PR 与绑定候选 SHA 的 GitHub Actions 全矩阵。
+
+- [ ] **步骤 1：检查是否已有对应开放 PR**
+
+```powershell
+gh pr list --head feat/phase-1-requirements-state-machine --state open
+```
+
+预期：若已有开放 PR 就复用；若没有则创建新 PR，不重写已关闭 PR #1 的历史。
+
+- [ ] **步骤 2：创建维护 PR（仅在不存在时）**
+
+PR 标题：`fix: close phase one maintenance gaps`
+
+PR 正文必须包含：What / Why / Tradeoff / Open Questions / Next Action，以及维护候选 SHA、P0-2 Red→Green 证据、本地测试矩阵、Docker Hub 本机限制和“不得自行合并”的声明。
+
+- [ ] **步骤 3：等待远端 CI**
+
+```powershell
+gh pr checks <PR编号> --watch
+```
+
+预期：Python、Web、Compose 三个 job 全部成功；任何失败必须按日志定位根因，不能用 retry 掩盖。
+
+---
+
+### 任务 4：归档远端证据并复验最终 SHA
+
+**文件：**
+- 修改：`docs/superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md`
+- 修改：`docs/review/phase-1-followup-quality-gate.md`
+
+**接口：**
+- 输入：首次维护 PR CI 的 run ID、PR 编号、候选 SHA。
+- 输出：仓库内可追溯的远端证据，以及包含证据文档的最终候选 SHA。
+
+- [ ] **步骤 1：写入首次 CI 证据**
+
+记录 PR、run、三个 job 结果、候选 SHA 和运行时间；不得只写“全绿”。
+
+- [ ] **步骤 2：提交并推送证据文档**
+
+```powershell
+git add docs/superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md docs/review/phase-1-followup-quality-gate.md
+git commit -m "docs: record phase one maintenance verification"
+git push origin feat/phase-1-requirements-state-machine
+```
+
+- [ ] **步骤 3：等待最终 SHA 的第二次 CI**
+
+```powershell
+gh pr checks <PR编号> --watch
+```
+
+预期：包含证据文档的最终 SHA 再次通过 Python、Web、Compose 三个 job。
+
+---
+
+### 任务 5：独立审核与目标关闭
+
+**文件：**
+- 修改：`docs/superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md`
+- 视 reviewer 输出修改：`docs/review/phase-1-followup-quality-gate.md` 或新增独立评审记录。
+
+**接口：**
+- 输入：基线 `8854cda`、最终候选 SHA、PR 与两轮 CI 证据。
+- 输出：独立 reviewer 的接受或阻塞意见，以及阶段 1 最终收口结论。
+
+- [ ] **步骤 1：准备五元组审核交接**
+
+- What：阶段 1 关闭证据同步与 P0-2 动态外键名加固。
+- Why：消除历史数据库合法重命名外键时的升级失败，并让文档状态与最终证据一致。
+- Tradeoff：迁移依赖 PostgreSQL 系统目录，明确只支持当前 PostgreSQL 目标；查询不到唯一约束时 fail closed。
+- Open Questions：无价值级问题；reviewer 重点检查 schema/search_path、零候选/多候选语义与历史签署是否被改写。
+- Next Action：reviewer 对 `8854cda...<最终候选>` 给出 verdict；作者修复所有 Critical/Important 意见。
+
+- [ ] **步骤 2：等待独立 reviewer**
+
+如果当前环境没有独立 reviewer 入口，暂停目标并向 operator 提交审核包；不得由作者自签。
+
+- [ ] **步骤 3：处理审核意见**
+
+Critical/Important 必须在本轮修复、补测试、重新推送并重跑最终 SHA CI；不接受的意见必须以代码和测试证据说明。
+
+- [ ] **步骤 4：记录最终结论**
+
+只有独立审核接受、最终 SHA 三个 CI job 成功、计划内所有复选框关闭后，才能把本目标标记完成。PR 只用于干净环境 CI 与审核，不自行合并到 `main`。

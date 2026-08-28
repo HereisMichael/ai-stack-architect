@@ -517,6 +517,8 @@ Remove-Item Env:API_PORT,Env:WEB_PORT,Env:NEXT_PUBLIC_API_BASE_URL,Env:WEB_ORIGI
 
 最终 run 的覆盖范围为：Python 99 个测试；Web 9 个测试、TypeScript 检查和 Next.js 生产构建；四服务 Compose 构建与健康检查；`scripts/smoke.py` 一条完整流程；真实 Chromium Playwright 2/2。不能把“三个 job 绿色”缩写成无法复验的“全绿”。
 
+> **关闭后维护说明（2026-08-29）：** `878c315` 仍是阶段 1 功能关闭基线。`d055ef1` 是从后续文档复盘基线 `8854cda` 形成的关闭后维护候选，包含状态文档收敛与 P0-2 迁移加固；它必须完成新一轮远端 CI 和独立审核后，才能成为阶段 2 的推荐起点。执行与证据归档见[阶段 1 最终收口实施计划](2026-08-29-ai-stack-architect-phase-1-finalization.md)。
+
 ### 9.2 可复用工程意见
 
 1. **CI 绿色是证据，不是里程碑关闭本身。** 阶段关闭还必须同时具备逐项 AC 证据、独立 reviewer 签署、最终 SHA 复验和 co-creator 的价值级批准。
@@ -529,8 +531,8 @@ Remove-Item Env:API_PORT,Env:WEB_PORT,Env:NEXT_PUBLIC_API_BASE_URL,Env:WEB_ORIGI
 
 | 项目 | 裁决 | 后续动作 |
 |---|---|---|
-| README、总体设计、评审清单与关闭记录中的旧状态 | 文档一致性遗留，不是功能缺陷 | 统一投影 `F001=closed`、最终 SHA `878c315` 与最终 run `33151353534`；不得改写 Task 1～12 的历史实施步骤 |
-| P0-2：`0002_tenant_project_fk.py` 硬编码 PostgreSQL 外键名 | 已知非阻塞可选加固；当前空库安装与逐版升级测试均通过 | 后续维护时改为从 `pg_constraint` 动态定位约束，并以旧库升级集成测试保护；不倒改 `0001` |
+| README、总体设计、评审清单与关闭记录中的旧状态 | **已由 `d055ef1` 收敛** | 已统一投影 `F001=closed`、最终关闭 SHA `878c315` 与最终 run `33151353534`；Task 1～12 的历史实施步骤未改写 |
+| P0-2：`0002_tenant_project_fk.py` 硬编码 PostgreSQL 外键名 | **已由 `d055ef1` 实施，待远端 CI 与独立审核** | 0002 现从 `pg_constraint` 按 schema、源/目标表和列关系定位约束；真实 PostgreSQL 测试覆盖非默认名称与零候选 fail-closed；`0001` 保持不变 |
 | P0-4：领域对象与 ORM 显式映射 | 已由 `316acbf` 完成 | 只需回填旧修正清单状态，不再创建实现任务 |
 | Playwright 单次 404 | 最终 run 未复现，关闭为观察项 | 仅在再次复现时按系统化调试流程立项，不预先增加 retry 或 fallback |
 | 未认证的 `X-Tenant-ID` | Phase 1 明确的演示边界，不是本阶段遗留 | 在正式 HITL/RBAC 能力进入范围前建立认证与可信操作者身份方案 |
@@ -539,9 +541,11 @@ Remove-Item Env:API_PORT,Env:WEB_PORT,Env:NEXT_PUBLIC_API_BASE_URL,Env:WEB_ORIGI
 
 阶段 2 规划开始前只需要完成以下收敛，不回开阶段 1 功能范围：
 
-- 将 README、总体设计状态、阶段 1 评审清单和关闭记录同步到最终证据；
-- 明确 P0-2 是单独维护项还是接受现状，不能把它伪装成阶段 2 检索功能的一部分；
-- 以 `878c315` 为冻结基线创建阶段 2 规格，继续遵守 Clowder 保留端口 3003/3004 与生产 Redis 6399 边界；
-- 阶段 2 新增状态对象、知识版本或 Evidence Snapshot 前，重新执行 Stateful Object Gate，不复用 Phase 1 journal 作为通用工作流数据库。
+- [x] 将 README、总体设计状态、阶段 1 评审清单和关闭记录同步到最终关闭证据；
+- [x] 将 P0-2 作为独立维护项实现并用真实 PostgreSQL 升级测试保护，不混入阶段 2 检索功能；
+- [ ] 按[阶段 1 最终收口实施计划](2026-08-29-ai-stack-architect-phase-1-finalization.md)完成维护候选的远端 CI、独立审核与最终证据归档；
+- [ ] 审核通过后，以最终维护 SHA 创建阶段 2 规格；若维护候选未获接受，则阶段 2 仍以功能关闭基线 `878c315` 开始，不隐式吸收未审核改动。
+
+阶段 2 规划本身继续遵守 Clowder 保留端口 3003/3004 与生产 Redis 6399 边界；新增状态对象、知识版本或 Evidence Snapshot 前重新执行 Stateful Object Gate，不复用 Phase 1 journal 作为通用工作流数据库。这些是阶段 2 的开工要求，不是阶段 1 的未完成功能。
 
 [布丁/gpt-5.6-sol🐾]
