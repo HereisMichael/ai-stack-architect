@@ -89,7 +89,7 @@ git log -3 --oneline --decorate
 
 预期：只有计划收敛提交领先本地阶段 1 分支，工作树无未提交变更。
 
-- [ ] **步骤 2：快进合并到本地阶段 1 分支**
+- [x] **步骤 2：快进合并到本地阶段 1 分支**
 
 在主工作区执行：
 
@@ -99,7 +99,7 @@ git merge --ff-only codex/phase1-followup-hardening
 
 预期：无冲突快进；用户现有未跟踪文件保持不变。
 
-- [ ] **步骤 3：运行合并后聚焦验证**
+- [x] **步骤 3：运行合并后聚焦验证**
 
 ```powershell
 uv run pytest tests/integration/test_migrations.py -q -m integration
