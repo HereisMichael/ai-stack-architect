@@ -108,7 +108,7 @@ git diff --check origin/feat/phase-1-requirements-state-machine...HEAD
 
 预期：迁移专项 6/6 通过，差异格式检查通过。
 
-- [ ] **步骤 4：推送阶段 1 长期分支**
+- [x] **步骤 4：推送阶段 1 长期分支**
 
 ```powershell
 git push origin feat/phase-1-requirements-state-machine
@@ -126,7 +126,7 @@ git push origin feat/phase-1-requirements-state-machine
 - 输入：远端阶段 1 长期分支的维护候选 SHA。
 - 输出：针对 `main` 的新 PR 与绑定候选 SHA 的 GitHub Actions 全矩阵。
 
-- [ ] **步骤 1：检查是否已有对应开放 PR**
+- [x] **步骤 1：检查是否已有对应开放 PR**
 
 ```powershell
 gh pr list --head feat/phase-1-requirements-state-machine --state open
@@ -147,6 +147,8 @@ gh pr checks <PR编号> --watch
 ```
 
 预期：Python、Web、Compose 三个 job 全部成功；任何失败必须按日志定位根因，不能用 retry 掩盖。
+
+> **执行阻塞记录（2026-08-29）：** 远端默认分支已是 `feat/phase-1-requirements-state-machine`，不存在 `main`；CI push 过滤器却只监听 `main`，默认分支也不能向自身创建 PR。创建 `base=main` 的 PR 稳定失败。根因与候选方案见 `docs/bug-report/ci-trigger-default-branch-mismatch/bug-report.md`。推荐修复会改变长期 CI 行为，等待 operator 批准后再实施。
 
 ---
 
