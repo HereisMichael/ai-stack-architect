@@ -8,7 +8,7 @@ created: 2026-08-28
 
 # F001：阶段 1 需求建模与状态机
 
-> Status: closed（2026-08-28 独立复核通过，co-creator 批准里程碑关闭；见[关闭记录](../superpowers/plans/2026-08-28-ai-stack-architect-phase-1-review-closeout.md)） | Owner: @opus
+> Status: runtime-pending（代码、CI 与独立评审已通过；2026-08-29 发现当前运行环境仍加载阶段 0 产物，完成目标版本部署与运行态复验后方可关闭） | Owner: @opus
 
 ## Why
 
@@ -43,6 +43,23 @@ created: 2026-08-28
 - [x] **AC-14 多 Run 隔离：** 同一 Project 的一个 Run 创建新需求版本时，其他 Run 的版本绑定、状态与恢复结果保持不变。
 - [x] **AC-15 验证矩阵：** Unit、Contract、Graph、Repository、Restart、API、Security、Web、Compose Smoke 全绿；状态迁移与恢复用例 100% 通过。**2026-08-28 reviewer 复跑全矩阵通过：Python 68 非 Docker + 25 Integration + 6 Smoke contract + 9 Web + typecheck + 生产构建 + 正式 Compose 栈 smoke.py 1 flow + Playwright 2/2（总计 110 个自动化场景）。**
 - [x] **AC-16 独立复核：** 独立 reviewer 对照当前候选 SHA 与 AC-01～AC-15，关闭全部阻塞意见或取得可追溯延期裁决。**2026-08-28 缅因猫签署：见下方 Reviewer Evidence 与评审报告。**
+- [ ] **AC-17 运行环境同步：** 最终阶段 1 目标版本已重新构建并同步到默认运行环境，迁移、健康检查、阶段 1 API 与浏览器关键路径均从当前实例取得可追溯证据。
+
+## 运行环境验收
+
+### 2026-08-29 运行态检查
+
+| 字段 | 证据 |
+|---|---|
+| Target commit | `bae5dc0ff49c808633346814addd4194baf23e8b`（阶段 1 最终关闭记录）；最新代码变更为 `29d286c6008cd00eb811bfb3c77c57d7a55f62ce` |
+| Runtime ports | Web `127.0.0.1:3000`、API `127.0.0.1:8000` 均可访问 |
+| Health | `/api/health/ready` 返回 ready，PostgreSQL 与 Redis 均为 ok |
+| API identity | 当前 OpenAPI 仅包含 health、projects、runs 的阶段 0 路由；缺少 `/api/runs/{run_id}/requirements`、`/workspace`、`/resume` |
+| UI identity | 强制刷新后仍显示 `PHASE 00 · FOUNDATION`；已加载前端脚本包含阶段 0 文案，不包含阶段 1 的“结构化需求预览”“保存回答并继续分析”等标记 |
+| Browser logs | 刷新后未发现浏览器 warning/error；故障是版本未同步，不是页面脚本运行异常 |
+| Verdict | `runtime-pending`：当前服务健康但运行旧产物，尚不能作为阶段 1 运行环境验收证据 |
+
+关闭 AC-17 前必须基于目标提交重新构建并创建 Web/API 服务，执行迁移，并重新记录运行版本、阶段 1 OpenAPI 路由及浏览器 `INTAKE → CLARIFY → RESEARCH` 闭环证据。验收记录不得打印 `.env`、令牌或代理敏感值。
 
 ## Implementer Evidence（2026-08-28）
 
