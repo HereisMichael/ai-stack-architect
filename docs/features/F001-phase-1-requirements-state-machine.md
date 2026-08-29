@@ -8,7 +8,7 @@ created: 2026-08-28
 
 # F001：阶段 1 需求建模与状态机
 
-> Status: runtime-pending（代码、CI 与独立评审已通过；2026-08-29 发现当前运行环境仍加载阶段 0 产物，完成目标版本部署与运行态复验后方可关闭） | Owner: @opus
+> Status: closed（代码、CI、独立评审与默认运行环境验收均已通过；2026-08-29 基于 `b27246d` 重新构建并完成阶段 1 浏览器闭环） | Owner: @opus
 
 ## Why
 
@@ -43,7 +43,7 @@ created: 2026-08-28
 - [x] **AC-14 多 Run 隔离：** 同一 Project 的一个 Run 创建新需求版本时，其他 Run 的版本绑定、状态与恢复结果保持不变。
 - [x] **AC-15 验证矩阵：** Unit、Contract、Graph、Repository、Restart、API、Security、Web、Compose Smoke 全绿；状态迁移与恢复用例 100% 通过。**2026-08-28 reviewer 复跑全矩阵通过：Python 68 非 Docker + 25 Integration + 6 Smoke contract + 9 Web + typecheck + 生产构建 + 正式 Compose 栈 smoke.py 1 flow + Playwright 2/2（总计 110 个自动化场景）。**
 - [x] **AC-16 独立复核：** 独立 reviewer 对照当前候选 SHA 与 AC-01～AC-15，关闭全部阻塞意见或取得可追溯延期裁决。**2026-08-28 缅因猫签署：见下方 Reviewer Evidence 与评审报告。**
-- [ ] **AC-17 运行环境同步：** 最终阶段 1 目标版本已重新构建并同步到默认运行环境，迁移、健康检查、阶段 1 API 与浏览器关键路径均从当前实例取得可追溯证据。
+- [x] **AC-17 运行环境同步：** 最终阶段 1 目标版本已重新构建并同步到默认运行环境，迁移、健康检查、阶段 1 API 与浏览器关键路径均从当前实例取得可追溯证据。**2026-08-29 默认栈复验：四服务 healthy，迁移位于 `0003_phase1_requirements (head)`，浏览器完成 `INTAKE → CLARIFY → RESEARCH`。**
 
 ## 运行环境验收
 
@@ -59,7 +59,26 @@ created: 2026-08-28
 | Browser logs | 刷新后未发现浏览器 warning/error；故障是版本未同步，不是页面脚本运行异常 |
 | Verdict | `runtime-pending`：当前服务健康但运行旧产物，尚不能作为阶段 1 运行环境验收证据 |
 
-关闭 AC-17 前必须基于目标提交重新构建并创建 Web/API 服务，执行迁移，并重新记录运行版本、阶段 1 OpenAPI 路由及浏览器 `INTAKE → CLARIFY → RESEARCH` 闭环证据。验收记录不得打印 `.env`、令牌或代理敏感值。
+上述 `runtime-pending` 记录的关闭条件是：基于目标提交重新构建并创建 Web/API 服务，执行迁移，并重新记录运行版本、阶段 1 OpenAPI 路由及浏览器 `INTAKE → CLARIFY → RESEARCH` 闭环证据。下节记录该条件的实际验收结果；全过程未打印 `.env`、令牌或代理敏感值。
+
+### 2026-08-29 部署与关闭验收
+
+| 字段 | 证据 |
+|---|---|
+| Deployment source | `b27246da717bca860e2a3aa1c7adacbe50ad3108`；其中阶段 1 最新代码变更为 `29d286c6008cd00eb811bfb3c77c57d7a55f62ce`，后续提交均为文档与治理记录 |
+| Build | API/Web production 镜像构建成功；Buildx 仅在本次命令中继承已验证的本机代理，不修改 Docker Desktop 或系统代理设置，不输出代理凭据 |
+| API runtime | 容器 `82ae1e694546`，启动时间 `2026-08-29T19:04:48+08:00`，镜像 `sha256:e6cb464de591a8f5a8969a354ddc842acdb6d83be5f924401a03b639c95af35a` |
+| Web runtime | 容器 `78682894a6b0`，启动时间 `2026-08-29T19:05:17+08:00`，镜像 `sha256:b117e9692c08021e7b8189bc42ce6b516ec3658b4acac3810c12dd494a8a75b0` |
+| Dependencies | PostgreSQL 与 Redis 原容器和持久化卷保持不变，Compose 四服务均为 healthy；未连接 Clowder 保留端口 `3003/3004` 或 Redis `6399` |
+| Migration | API 启动执行 `0002_tenant_project_fk → 0003_phase1_requirements`；`alembic current` 返回 `0003_phase1_requirements (head)` |
+| Health | `GET /api/health/ready` 返回 ready，PostgreSQL 与 Redis 均为 ok |
+| Phase 1 API | OpenAPI 已包含 `/api/runs/{run_id}/requirements`、`/workspace`、`/resume` |
+| Phase 1 UI | 强制刷新后显示 `PHASE 01 · REQUIREMENTS`、`结构化需求预览` 与 `API / PHASE 1`，旧阶段 0 介绍文案不再存在于加载产物 |
+| Browser E2E | 在默认 `localhost:3000` 创建一次性验收项目：`INTAKE / Run v1 → CLARIFY / Run v2 / Requirement v1 → RESEARCH / Run v3 / Requirement v2`；问题为延迟 SLO，回答合并后显示 `DEMO_UNVERIFIED` 与“关键决策输入已齐备” |
+| Log conclusion | API 迁移、启动和健康日志无阻塞错误；浏览器闭环无操作错误 |
+| Verdict | `closed`：阶段 1 已同步到默认运行环境并满足运行态关闭门禁 |
+
+本节是部署后的证据回写，证据提交只修改文档，不改变已部署的应用构建输入，因此不触发递归重建。
 
 ## Implementer Evidence（2026-08-28）
 
