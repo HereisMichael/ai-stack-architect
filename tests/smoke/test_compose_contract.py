@@ -131,3 +131,25 @@ def test_ci_gates_the_full_phase_one_matrix_then_isolated_compose() -> None:
         step for step in compose_steps if "docker compose down" in step.get("run", "")
     )
     assert cleanup["if"] == "always()"
+
+
+@pytest.mark.smoke
+def test_ci_can_be_replayed_manually_for_auditable_verification() -> None:
+    workflow = yaml.load(
+        Path(".github/workflows/ci.yml").read_text(encoding="utf-8"),
+        Loader=yaml.BaseLoader,
+    )
+
+    assert "workflow_dispatch" in workflow["on"]
+
+
+@pytest.mark.smoke
+def test_ci_push_trigger_tracks_the_repository_default_branch() -> None:
+    workflow = yaml.load(
+        Path(".github/workflows/ci.yml").read_text(encoding="utf-8"),
+        Loader=yaml.BaseLoader,
+    )
+
+    assert workflow["on"]["push"]["branches"] == [
+        "feat/phase-1-requirements-state-machine"
+    ]

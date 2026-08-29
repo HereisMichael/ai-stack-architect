@@ -1,9 +1,11 @@
 name: 阶段 1 持续集成
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
-    branches: [main]
+    branches:
+      - feat/phase-1-requirements-state-machine
 
 jobs:
   python:
