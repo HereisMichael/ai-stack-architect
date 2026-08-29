@@ -48,6 +48,16 @@ created: 2026-08-29
 - **剩余发现：** `docs/review/phase-0-fixes.md` 仍写“当前 schema”，与 `to_regclass` 的完整 `search_path` 契约冲突。
 - **处理：** 本次文档更新已把 P0-2 真相源改为“按完整 `search_path` 解析实际关系 OID”，并同步跨搜索路径及零/多候选测试范围。
 
+## 第三次独立复审
+
+- **Reviewer：** 第三个全新上下文独立智能体 `/root/phase1_final_freeze_review`。
+- **范围：** 完整维护范围 `8854cda..99737cdcbacf43ab6be6bde1520965f126738876`；重点增量 `7cae7b2..99737cd`。
+- **远端证据：** [`33241005919`](https://github.com/HereisMichael/ai-stack-architect/actions/runs/33241005919) 绑定 `99737cdcbacf43ab6be6bde1520965f126738876`；Python job `99070225260`、Web job `99070225382`、Compose job `99070295424` 全部成功。
+- **结论：** `With fixes`；Critical 0、Important 1、Minor 0。
+- **已关闭：** P0-2 文档已准确对齐 `to_regclass` 的完整 `search_path` 契约；实现、真实 PostgreSQL 8/8、0001 不变性和最终三 job CI 均获接受。
+- **剩余发现：** `edd0ef4`、`6675174`、`db95285`、`29d286c`、`7cae7b2`、`99737cd` 的提交正文缺少强制 `Why:` 与 `[昵称/模型🐾]`，削弱开发进度溯源。
+- **处理决策：** operator 批准“不改写远端历史”的安全方案；由原执行智能体新增[提交身份与 Why 追认记录](./phase-1-commit-provenance-attestation.md)，对 6 个精确 SHA 作一次性元数据豁免，未来提交仍须直接合规。
+
 ## 最终外部冻结门
 
-本次文档更新生成新的冻结 SHA 后，必须满足以下外部证据：同 SHA GitHub Actions Python/Web/Compose 三 job 成功，且第三个全新上下文独立 reviewer 对该 SHA 给出 `Yes`。这些结果直接绑定冻结 SHA；为避免仅为抄写自身 run/verdict 而递归改变 SHA，不再创建证据回写提交。
+包含追认记录的提交生成新的冻结 SHA 后，必须满足以下外部证据：同 SHA GitHub Actions Python/Web/Compose 三 job 成功，且第四个全新上下文独立 reviewer 对完整维护范围给出 `Yes`。这些结果直接绑定冻结 SHA；为避免仅为抄写自身 run/verdict 而递归改变 SHA，不再创建证据回写提交。

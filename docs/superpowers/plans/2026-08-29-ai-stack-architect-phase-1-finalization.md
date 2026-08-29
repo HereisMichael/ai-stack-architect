@@ -221,9 +221,17 @@ Important 1 经真实 PostgreSQL 红灯确认后由 `29d286c` 修复；Important
 
 本次更新把 P0-2 实施结果改为：通过 `to_regclass` 按完整 `search_path` 解析真实关系 OID，再按列关系定位外键；同时记录跨搜索路径与零/多候选测试。第二次审核的唯一 Important 已处理。
 
+- [x] **步骤 7：取得第三次独立复审并核验提交元数据发现**
+
+第三个全新上下文 reviewer 核验 `99737cd`、run `33241005919` 和完整维护范围，结论为 `With fixes`：Critical 0、Important 1、Minor 0。代码、测试、P0-2 文档契约和远端矩阵均接受；唯一 Important 是连续 6 个提交正文缺少强制 `Why:` 与执行签名。作者随后扫描 `8854cda..99737cd` 全部提交正文，确认同型遗漏范围准确。
+
+- [x] **步骤 8：operator 裁决并实施安全追认方案**
+
+operator 明确批准：不 force-push、不改写公开历史；由原执行智能体在新的合规提交中逐一追认 6 个 SHA 的身份与 Why，并给予仅限这些 SHA 的一次性元数据豁免。追认真相源为 `docs/review/phase-1-commit-provenance-attestation.md`；历史 commit object 仍诚实标记为正文不合规，未来提交不得沿用豁免。
+
 ## 最终外部冻结门
 
-步骤 6 的文档提交是最后一次仓库内容变更。其 SHA 必须通过远端 Python、Web、Compose 三 job，并由第三个全新上下文独立 reviewer 给出 `Yes`。这两项外部证据直接绑定该 SHA；为避免为了记录自身 run/verdict 而产生新 SHA，不再追加证据回写提交。该规则不降低门禁：任何 CI 失败或 Critical/Important 复审意见都必须重新打开修复循环。
+步骤 8 的追认提交是最后一次仓库内容变更。其 SHA 必须通过远端 Python、Web、Compose 三 job，并由第四个全新上下文独立 reviewer 给出 `Yes`。这两项外部证据直接绑定该 SHA；为避免为了记录自身 run/verdict 而产生新 SHA，不再追加证据回写提交。该规则不降低门禁：任何 CI 失败或 Critical/Important 复审意见都必须重新打开修复循环。
 
 ## 最终结论
 
