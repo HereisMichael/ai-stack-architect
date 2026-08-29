@@ -74,6 +74,7 @@ created: 2026-08-29
 | Playwright | 2/2 通过 |
 | `git diff --check` | 通过 |
 | 远端 CI 首轮 | run `33237865491`，绑定 `edd0ef40592a25b1fcd0ae9017d4900eef90f244`，三个 job 全部成功 |
+| 远端 CI 证据文档复验 | run `33238086421`，绑定 `66751740c4899424704907f7a786402d48ac0557`，三个 job 全部成功 |
 
 ### 远端 CI 首轮明细
 
@@ -84,6 +85,16 @@ created: 2026-08-29
 | 隔离四服务 Phase 1 Smoke | `99062014740` | 06:12:04～06:13:52 | success |
 
 运行入口：[`33237865491`](https://github.com/HereisMichael/ai-stack-architect/actions/runs/33237865491)。该运行由修复提交的默认分支 `push` 事件自动触发；Compose job 从头构建镜像并完成四服务健康检查、API Smoke、Playwright 及资源清理。GitHub 对部分 v4/v6 Action 给出 Node.js 20 运行时弃用提示，但 runner 已强制使用 Node.js 24，三个 job 均成功；该平台提示不改变本轮验证结论。
+
+### 远端 CI 证据文档复验明细
+
+| Job | Job ID | 时间（UTC） | 结果 |
+|---|---:|---|---|
+| Web 行为、类型与构建 | `99062515853` | 06:16:48～06:17:19 | success |
+| Python 全验证矩阵 | `99062515985` | 06:16:48～06:17:27 | success |
+| 隔离四服务 Phase 1 Smoke | `99062586872` | 06:17:29～06:19:15 | success |
+
+运行入口：[`33238086421`](https://github.com/HereisMichael/ai-stack-architect/actions/runs/33238086421)，绑定证据文档提交 `66751740c4899424704907f7a786402d48ac0557`。三个 job 再次完成依赖安装、测试、构建、四服务 Smoke 与 Playwright。最后一次状态回写提交的 CI 以 GitHub 上的同 SHA check 为权威证据，不再为了把自己的 run ID 写回仓库而递归制造提交。
 
 ### 本机镜像构建说明
 

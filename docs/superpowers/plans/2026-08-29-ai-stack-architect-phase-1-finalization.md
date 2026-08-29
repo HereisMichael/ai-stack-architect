@@ -165,17 +165,17 @@ gh pr list --head feat/phase-1-requirements-state-machine --state open
 
 首次运行 `33237865491` 在 `2026-08-29T06:11:03Z`～`06:13:53Z` 执行：Web job `99061912926`、Python job `99061913042`、Compose job `99062014740` 均为 `success`，绑定 SHA `edd0ef40592a25b1fcd0ae9017d4900eef90f244`。
 
-- [ ] **步骤 2：提交并推送证据文档**
+- [x] **步骤 2：提交并推送证据文档**
 
-```powershell
-git add docs/superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md docs/review/phase-1-followup-quality-gate.md docs/bug-report/ci-trigger-default-branch-mismatch/bug-report.md
-git commit -m "docs: record phase one maintenance verification"
-git push origin feat/phase-1-requirements-state-machine
-```
+证据文档提交为 `66751740c4899424704907f7a786402d48ac0557`（`docs: record phase one maintenance verification`），已推送到远端默认分支。
 
-- [ ] **步骤 3：等待最终 SHA 的第二次 CI**
+- [x] **步骤 3：等待证据文档 SHA 的第二次 CI**
 
-预期：包含证据文档的最终 SHA 再次通过 Python、Web、Compose 三个 job。
+运行：[`33238086421`](https://github.com/HereisMichael/ai-stack-architect/actions/runs/33238086421)
+
+结果：`66751740c4899424704907f7a786402d48ac0557` 在 `2026-08-29T06:16:45Z`～`06:19:15Z` 完成第二轮全矩阵；Web job `99062515853`、Python job `99062515985`、Compose job `99062586872` 均为 `success`。
+
+> **证据冻结规则：** 本步骤的状态回写会生成新的审核候选 SHA。为避免“为了记录本提交的 CI 又产生下一提交”的递归，最后一次状态回写后的精确 SHA 以 GitHub Actions 同 SHA check 为权威证据，不再仅为抄写自己的 run ID 创建提交；独立 reviewer 必须同时核对该 SHA 与远端 check。
 
 ---
 
@@ -189,7 +189,7 @@ git push origin feat/phase-1-requirements-state-machine
 - 输入：基线 `8854cda`、最终候选 SHA 与两轮 CI 证据。
 - 输出：独立 reviewer 的接受或阻塞意见，以及阶段 1 最终收口结论。
 
-- [ ] **步骤 1：准备五元组审核交接**
+- [x] **步骤 1：准备五元组审核交接**
 
 - What：阶段 1 关闭证据同步与 P0-2 动态外键名加固。
 - Why：消除历史数据库合法重命名外键时的升级失败，并让文档状态与最终证据一致。
