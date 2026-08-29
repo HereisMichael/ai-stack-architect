@@ -23,10 +23,11 @@ created: 2026-08-26
 |---|---|---|
 | [phase-0-final-review.md](./phase-0-final-review.md) | 阶段 0 最终双轴评审报告（code-review 技能，2026-08-26） | 参考依据，不需执行 |
 | [phase-0-adjudicated-changes.md](./phase-0-adjudicated-changes.md) | Qoder 发现经研发与产品复核后的执行裁决 | 阶段 0 收尾的执行真相源 |
-| [phase-0-fixes.md](./phase-0-fixes.md) | 阶段 0 修正项（P0-1～P0-8）与实施状态 | 全部完成；P0-4 由阶段 1 前置提交 `316acbf` 完成，P0-2 由关闭后维护候选 `d055ef1` 实施并等待独立审核 |
+| [phase-0-fixes.md](./phase-0-fixes.md) | 阶段 0 修正项（P0-1～P0-8）与实施状态 | 全部完成；P0-4 由阶段 1 前置提交 `316acbf` 完成；P0-2 初始实现 `d055ef1`，独立审核修复 `29d286c` |
 | [phase-1-preconditions.md](./phase-1-preconditions.md) | 阶段 1 开工前必须解决的设计前置项 | 写入阶段 1 计划，不修改当前代码 |
 | [phase-1-ac-review.md](./phase-1-ac-review.md) | 阶段 1 规格复核与实现验收证据 | 里程碑已关闭（AC-01～16、独立复核与 co-creator 批准均完成，2026-08-28）；[关闭记录](../superpowers/plans/2026-08-28-ai-stack-architect-phase-1-review-closeout.md) |
-| [phase-1-followup-quality-gate.md](./phase-1-followup-quality-gate.md) | 阶段 1 关闭后维护候选的本地质量门 | `d055ef1` 本地矩阵通过；远端 CI 与独立审核按[最终收口实施计划](../superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md)执行 |
+| [phase-1-followup-quality-gate.md](./phase-1-followup-quality-gate.md) | 阶段 1 关闭后维护候选的质量门 | 初始维护实现 `d055ef1`、首次审核冻结候选 `db95285`、审核修复 `29d286c`；最终 CI 与复审按[最终收口实施计划](../superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md)执行 |
+| [phase-1-maintenance-independent-review.md](./phase-1-maintenance-independent-review.md) | 阶段 1 关闭后维护独立审核及处理记录 | 首次审核 `8854cda..db95285` 为 `With fixes`；两个 Important 已处理，等待新冻结 SHA 复审 |
 
 ## 执行约定
 

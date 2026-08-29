@@ -11,7 +11,7 @@ created: 2026-08-29
 
 **目标：** 在不重开阶段 1 功能范围的前提下，完成关闭后维护补丁的文档收敛、可追溯提交链、远端干净环境 CI、独立审核与最终证据归档。
 
-**实现方式：** 阶段 1 功能关闭基线保持为 `878c315`；关闭后维护补丁从 `8854cda` 分出，代码与本地质量门候选为 `d055ef1`。先修正实施计划中的过时遗留项，再通过阶段 1 长期分支触发远端 CI；因远端不存在 `main`，经 operator 批准后由 `edd0ef4` 把 push 触发器对齐真实默认分支并增加 `workflow_dispatch`。CI 证据归档后再对最终 SHA 发起独立审核，不用作者自检替代 reviewer。
+**实现方式：** 阶段 1 功能关闭基线保持为 `878c315`；关闭后维护补丁从 `8854cda` 分出，初始实现为 `d055ef1`。`edd0ef4` 经 operator 批准后把 CI push 触发器对齐真实默认分支并增加 `workflow_dispatch`；`db95285` 成为首次独立审核冻结候选并通过 run `33238275761`，reviewer 给出 `With fixes`。`29d286c` 修复 `search_path` 关系解析问题；修复后的新冻结 SHA 必须重新通过远端 CI 与独立复审，不用作者自检替代 reviewer。
 
 **技术栈：** Git、GitHub Actions、GitHub CLI、Markdown、Alembic、PostgreSQL 16、pytest、pnpm、Playwright、Docker Compose。
 
@@ -59,7 +59,7 @@ rg -n "P0-2|P0-4|d055ef1|878c315|33151353534|后续维护时" README.md docs/rev
 git diff --check
 ```
 
-预期：P0-2 不再显示为待实现；`878c315` 仍明确是功能关闭基线；`d055ef1` 明确是待远端复验和独立审核的维护候选；`git diff --check` 退出码为 0。
+当时结果：P0-2 不再显示为待实现；`878c315` 明确为功能关闭基线；`d055ef1` 明确为尚待远端复验和独立审核的初始维护候选；`git diff --check` 退出码为 0。后续候选演进记录在任务 4～5。
 
 - [x] **步骤 5：提交计划收敛**
 
@@ -106,7 +106,7 @@ uv run pytest tests/integration/test_migrations.py -q -m integration
 git diff --check origin/feat/phase-1-requirements-state-machine...HEAD
 ```
 
-预期：迁移专项 6/6 通过，差异格式检查通过。
+当时结果：迁移专项 6/6 通过，差异格式检查通过；独立审核补强后迁移专项为 8/8。
 
 - [x] **步骤 4：推送阶段 1 长期分支**
 
@@ -177,6 +177,10 @@ gh pr list --head feat/phase-1-requirements-state-machine --state open
 
 > **证据冻结规则：** 本步骤的状态回写会生成新的审核候选 SHA。为避免“为了记录本提交的 CI 又产生下一提交”的递归，最后一次状态回写后的精确 SHA 以 GitHub Actions 同 SHA check 为权威证据，不再仅为抄写自己的 run ID 创建提交；独立 reviewer 必须同时核对该 SHA 与远端 check。
 
+- [x] **步骤 4：核验首次审核冻结候选的同 SHA CI**
+
+运行 [`33238275761`](https://github.com/HereisMichael/ai-stack-architect/actions/runs/33238275761) 绑定 `db9528518716d281c3e20358db661c0795e9dcc3`；Web job `99063033184`、Python job `99063033352`、Compose job `99063106064` 均为 `success`。
+
 ---
 
 ### 任务 5：独立审核与目标关闭
@@ -186,7 +190,7 @@ gh pr list --head feat/phase-1-requirements-state-machine --state open
 - 视 reviewer 输出修改：`docs/review/phase-1-followup-quality-gate.md` 或新增独立评审记录。
 
 **接口：**
-- 输入：基线 `8854cda`、最终候选 SHA 与两轮 CI 证据。
+- 输入：基线 `8854cda`、首次审核候选 `db95285`、审核修复候选及远端 CI 证据。
 - 输出：独立 reviewer 的接受或阻塞意见，以及阶段 1 最终收口结论。
 
 - [x] **步骤 1：准备五元组审核交接**
@@ -195,16 +199,24 @@ gh pr list --head feat/phase-1-requirements-state-machine --state open
 - Why：消除历史数据库合法重命名外键时的升级失败，并让文档状态与最终证据一致。
 - Tradeoff：迁移依赖 PostgreSQL 系统目录，明确只支持当前 PostgreSQL 目标；查询不到唯一约束时 fail closed。
 - Open Questions：无价值级问题；reviewer 重点检查 schema/search_path、零候选/多候选语义与历史签署是否被改写。
-- Next Action：reviewer 对 `8854cda...<最终候选>` 给出 verdict；作者修复所有 Critical/Important 意见。
+- Next Action：reviewer 对 `8854cda..db95285` 给出首次 verdict；作者修复所有 Critical/Important 后，对新冻结 SHA 发起复审。
 
-- [ ] **步骤 2：等待独立 reviewer**
+- [x] **步骤 2：取得首次独立审核**
 
-如果当前环境没有独立 reviewer 入口，暂停目标并向 operator 提交审核包；不得由作者自签。
+独立智能体 `/root/phase1_independent_review` 以全新上下文只读审核 `8854cda..db95285`，结论为 `With fixes`：Critical 0、Important 2、Minor 2。详细记录见 `docs/review/phase-1-maintenance-independent-review.md`。
 
-- [ ] **步骤 3：处理审核意见**
+- [x] **步骤 3：处理首次审核意见**
 
-Critical/Important 必须在本轮修复、补测试、重新推送并重跑最终 SHA CI；不接受的意见必须以代码和测试证据说明。
+Important 1 经真实 PostgreSQL 红灯确认后由 `29d286c` 修复；Important 2 由本次文档更新处理。Minor 1 已补强测试；Minor 2 按仓库无离线 SQL 使用证据记录为在线 PostgreSQL 迁移边界。修复后本地验证：迁移 8/8、Integration 29/29、Python 非集成 68/68、Web 9/9、类型检查与生产构建通过。
 
-- [ ] **步骤 4：记录最终结论**
+- [ ] **步骤 4：推送审核修复并取得新冻结 SHA CI**
+
+新冻结 SHA 必须通过 Python、Web、Compose 三个 job；任何失败按日志定位根因，不用 retry 掩盖。
+
+- [ ] **步骤 5：对新冻结 SHA 取得独立复审**
+
+Reviewer 必须核验 `29d286c` 的 `to_regclass` 语义、8 个迁移测试、文档四层身份与新 SHA CI，并给出 `Yes` 才能放行。
+
+- [ ] **步骤 6：记录最终结论**
 
 只有独立审核接受、最终 SHA 三个 CI job 成功、计划内所有复选框关闭后，才能把本目标标记完成。远端不存在 `main`，本轮不创建或迁移该分支，也不重开历史 PR #1。

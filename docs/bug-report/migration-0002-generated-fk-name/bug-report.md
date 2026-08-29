@@ -52,5 +52,14 @@ created: 2026-08-29
 - Red：新增非默认外键名测试后，旧实现失败于 `ALTER TABLE agent_runs DROP CONSTRAINT agent_runs_project_id_fkey`，PostgreSQL 返回 `UndefinedObject`。
 - Green：迁移改为按关系查询真实名称后，非默认名称用例通过。
 - 边界：删除旧外键后升级，迁移以 `Expected exactly one ... found 0` 明确失败。
-- 专项回归：`tests/integration/test_migrations.py` 共 6 个用例全部通过，覆盖普通升级、非默认名称、缺失外键、阶段 0/1 schema 与往返迁移。
+- 专项回归：`tests/integration/test_migrations.py` 共 8 个用例全部通过，覆盖普通升级、非默认名称、跨 `search_path` 解析、零/多候选 fail-closed、阶段 0/1 schema 与往返迁移。
 - 运行态：隔离 Compose 栈从空库顺序执行 `0001_phase0 → 0002_tenant_project_fk → 0003_phase1_requirements`，四服务 healthy，Smoke 通过，Playwright 2/2 通过。
+
+## 独立审核补充：`current_schema()` 与 `search_path` 语义不一致
+
+首次修复用 `current_schema()` 限定源表和目标表 schema。独立 reviewer 指出：`current_schema()` 只返回搜索路径中的第一个有效 schema，而未限定的 `ALTER TABLE agent_runs` 会沿完整 `search_path` 解析第一个实际存在的关系。阶段 0 表位于 `public`、前置空 schema 为 `app`、连接使用 `search_path=app,public` 时，旧查询误报 `found 0`。
+
+- **Red：** 真实 PostgreSQL 16 创建空 `app` schema 后，使用 `search_path=app,public` 升级，旧查询稳定抛出 `Expected exactly one ... found 0`。
+- **Green：** `29d286c` 改用 `to_regclass('agent_runs')` 与 `to_regclass('projects')`，按与未限定 DDL 相同的关系解析语义获取 OID；目标用例通过。
+- **边界补强：** 双等价外键时明确 `found 2`；零/多候选失败后 Alembic 版本仍为 `0001_phase0`，多候选原约束保持完整。
+- **完整本地矩阵：** 迁移 8/8、全部 Integration 29/29、Python 非集成 68/68、Web 9/9、类型检查与生产构建通过。

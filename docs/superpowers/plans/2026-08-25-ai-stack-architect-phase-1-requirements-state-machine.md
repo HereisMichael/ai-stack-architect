@@ -517,7 +517,7 @@ Remove-Item Env:API_PORT,Env:WEB_PORT,Env:NEXT_PUBLIC_API_BASE_URL,Env:WEB_ORIGI
 
 最终 run 的覆盖范围为：Python 99 个测试；Web 9 个测试、TypeScript 检查和 Next.js 生产构建；四服务 Compose 构建与健康检查；`scripts/smoke.py` 一条完整流程；真实 Chromium Playwright 2/2。不能把“三个 job 绿色”缩写成无法复验的“全绿”。
 
-> **关闭后维护说明（2026-08-29）：** `878c315` 仍是阶段 1 功能关闭基线。`d055ef1` 是从后续文档复盘基线 `8854cda` 形成的关闭后维护候选，包含状态文档收敛与 P0-2 迁移加固；它必须完成新一轮远端 CI 和独立审核后，才能成为阶段 2 的推荐起点。执行与证据归档见[阶段 1 最终收口实施计划](2026-08-29-ai-stack-architect-phase-1-finalization.md)。
+> **关闭后维护说明（2026-08-29）：** `878c315` 仍是阶段 1 功能关闭基线。`d055ef1` 是从后续文档复盘基线 `8854cda` 形成的初始维护实现；`db95285` 是首次独立审核冻结候选，审核结论为 `With fixes`；`29d286c` 修复了 reviewer 发现的 `search_path` 关系解析问题。只有审核修复形成新冻结 SHA、通过同 SHA 远端 CI 并获独立复审接受后，才能成为阶段 2 的推荐起点。执行与证据归档见[阶段 1 最终收口实施计划](2026-08-29-ai-stack-architect-phase-1-finalization.md)。
 
 ### 9.2 可复用工程意见
 
@@ -532,7 +532,7 @@ Remove-Item Env:API_PORT,Env:WEB_PORT,Env:NEXT_PUBLIC_API_BASE_URL,Env:WEB_ORIGI
 | 项目 | 裁决 | 后续动作 |
 |---|---|---|
 | README、总体设计、评审清单与关闭记录中的旧状态 | **已由 `d055ef1` 收敛** | 已统一投影 `F001=closed`、最终关闭 SHA `878c315` 与最终 run `33151353534`；Task 1～12 的历史实施步骤未改写 |
-| P0-2：`0002_tenant_project_fk.py` 硬编码 PostgreSQL 外键名 | **已由 `d055ef1` 实施，待远端 CI 与独立审核** | 0002 现从 `pg_constraint` 按 schema、源/目标表和列关系定位约束；真实 PostgreSQL 测试覆盖非默认名称与零候选 fail-closed；`0001` 保持不变 |
+| P0-2：`0002_tenant_project_fk.py` 硬编码 PostgreSQL 外键名 | **初始实现 `d055ef1`；审核修复 `29d286c`；待新 SHA CI 与复审** | 0002 用 `to_regclass` 按真实 `search_path` 解析关系 OID，再从 `pg_constraint` 按列关系定位约束；真实 PostgreSQL 测试覆盖非默认名称、跨 schema 搜索及零/多候选 fail-closed；`0001` 保持不变 |
 | P0-4：领域对象与 ORM 显式映射 | 已由 `316acbf` 完成 | 只需回填旧修正清单状态，不再创建实现任务 |
 | Playwright 单次 404 | 最终 run 未复现，关闭为观察项 | 仅在再次复现时按系统化调试流程立项，不预先增加 retry 或 fallback |
 | 未认证的 `X-Tenant-ID` | Phase 1 明确的演示边界，不是本阶段遗留 | 在正式 HITL/RBAC 能力进入范围前建立认证与可信操作者身份方案 |
