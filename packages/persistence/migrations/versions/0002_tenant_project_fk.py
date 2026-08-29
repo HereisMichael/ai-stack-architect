@@ -20,24 +20,14 @@ def _legacy_project_foreign_key_name() -> str:
                 """
                 SELECT fk.conname
                 FROM pg_constraint AS fk
-                JOIN pg_class AS source_table
-                  ON source_table.oid = fk.conrelid
-                JOIN pg_namespace AS source_schema
-                  ON source_schema.oid = source_table.relnamespace
-                JOIN pg_class AS target_table
-                  ON target_table.oid = fk.confrelid
-                JOIN pg_namespace AS target_schema
-                  ON target_schema.oid = target_table.relnamespace
                 WHERE fk.contype = 'f'
-                  AND source_schema.nspname = current_schema()
-                  AND source_table.relname = 'agent_runs'
-                  AND target_schema.nspname = current_schema()
-                  AND target_table.relname = 'projects'
+                  AND fk.conrelid = to_regclass('agent_runs')
+                  AND fk.confrelid = to_regclass('projects')
                   AND fk.conkey = ARRAY[
                       (
                           SELECT source_column.attnum
                           FROM pg_attribute AS source_column
-                          WHERE source_column.attrelid = source_table.oid
+                          WHERE source_column.attrelid = fk.conrelid
                             AND source_column.attname = 'project_id'
                             AND NOT source_column.attisdropped
                       )
@@ -46,7 +36,7 @@ def _legacy_project_foreign_key_name() -> str:
                       (
                           SELECT target_column.attnum
                           FROM pg_attribute AS target_column
-                          WHERE target_column.attrelid = target_table.oid
+                          WHERE target_column.attrelid = fk.confrelid
                             AND target_column.attname = 'project_id'
                             AND NOT target_column.attisdropped
                       )

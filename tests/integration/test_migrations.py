@@ -3,6 +3,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.engine import make_url
 from testcontainers.postgres import PostgresContainer
 
 
@@ -17,8 +18,14 @@ PHASE_ONE_TABLES = {
 
 def migration_config(database_url: str) -> Config:
     config = Config("packages/persistence/alembic.ini")
-    config.set_main_option("sqlalchemy.url", database_url)
+    config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
     return config
+
+
+def database_url_with_search_path(database_url: str, search_path: str) -> str:
+    return make_url(database_url).update_query_dict(
+        {"options": f"-csearch_path={search_path}"}
+    ).render_as_string(hide_password=False)
 
 
 def has_composite_tenant_relationship(database_url: str) -> bool:
@@ -48,6 +55,17 @@ def has_phase_one_schema(database_url: str) -> bool:
             column["name"] for column in inspector.get_columns("agent_runs")
         }
         return PHASE_ONE_TABLES <= tables and "requirement_version_id" in run_columns
+    finally:
+        engine.dispose()
+
+
+def current_migration_revision(database_url: str) -> str:
+    engine = create_engine(database_url)
+    try:
+        with engine.connect() as connection:
+            return connection.execute(
+                text("SELECT version_num FROM alembic_version")
+            ).scalar_one()
     finally:
         engine.dispose()
 
@@ -89,6 +107,28 @@ def test_upgrade_discovers_non_default_project_foreign_key_name() -> None:
 
 
 @pytest.mark.integration
+def test_upgrade_resolves_phase_zero_tables_across_search_path() -> None:
+    with PostgresContainer("pgvector/pgvector:pg16", driver="psycopg") as postgres:
+        database_url = postgres.get_connection_url()
+        command.upgrade(migration_config(database_url), "0001_phase0")
+
+        engine = create_engine(database_url)
+        try:
+            with engine.begin() as connection:
+                connection.execute(text("CREATE SCHEMA app"))
+        finally:
+            engine.dispose()
+
+        command.upgrade(
+            migration_config(
+                database_url_with_search_path(database_url, "app,public")
+            ),
+            "head",
+        )
+        assert has_composite_tenant_relationship(database_url)
+
+
+@pytest.mark.integration
 def test_tenant_relationship_upgrade_rejects_missing_legacy_foreign_key() -> None:
     with PostgresContainer("pgvector/pgvector:pg16", driver="psycopg") as postgres:
         database_url = postgres.get_connection_url()
@@ -112,6 +152,48 @@ def test_tenant_relationship_upgrade_rejects_missing_legacy_foreign_key() -> Non
             match=r"Expected exactly one .* found 0",
         ):
             command.upgrade(config, "head")
+        assert current_migration_revision(database_url) == "0001_phase0"
+
+
+@pytest.mark.integration
+def test_tenant_relationship_upgrade_rejects_multiple_legacy_foreign_keys() -> None:
+    with PostgresContainer("pgvector/pgvector:pg16", driver="psycopg") as postgres:
+        database_url = postgres.get_connection_url()
+        config = migration_config(database_url)
+
+        command.upgrade(config, "0001_phase0")
+        engine = create_engine(database_url)
+        try:
+            with engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "ALTER TABLE agent_runs ADD CONSTRAINT "
+                        "duplicate_runs_project_fk FOREIGN KEY (project_id) "
+                        "REFERENCES projects(project_id)"
+                    )
+                )
+        finally:
+            engine.dispose()
+
+        with pytest.raises(
+            RuntimeError,
+            match=r"Expected exactly one .* found 2",
+        ):
+            command.upgrade(config, "head")
+
+        assert current_migration_revision(database_url) == "0001_phase0"
+        engine = create_engine(database_url)
+        try:
+            foreign_key_names = {
+                foreign_key["name"]
+                for foreign_key in inspect(engine).get_foreign_keys("agent_runs")
+            }
+        finally:
+            engine.dispose()
+        assert {
+            "agent_runs_project_id_fkey",
+            "duplicate_runs_project_fk",
+        } <= foreign_key_names
 
 
 @pytest.mark.integration
