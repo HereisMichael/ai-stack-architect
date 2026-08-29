@@ -8,8 +8,10 @@ created: 2026-08-29
 # 阶段 1 关闭后加固：Quality Gate Report
 
 - **检查时间：** 2026-08-29 02:59 +08:00
+- **远端复验：** 2026-08-29 14:11～14:13 +08:00
 - **工作树：** `D:\claudecode_project\AI Stack-phase1-followup`
 - **分支：** `codex/phase1-followup-hardening`
+- **远端默认分支：** `feat/phase-1-requirements-state-machine`
 - **基线：** `8854cda`
 - **范围：** 阶段 1 最终关闭证据同步；阶段 0 遗留观察项 P0-2（迁移外键名加固）。
 - **原始要求：** `docs/review/phase-0-fixes.md` 的 P0-2；`docs/superpowers/specs/2026-08-25-ai-stack-architect-design.md` 的阶段 1 关闭状态。
@@ -24,7 +26,7 @@ created: 2026-08-29
 | 非默认外键名数据库可升级 | ✅ | 真实 PostgreSQL 16 中重命名约束后升级到 `head` 的测试通过 |
 | 阶段 1 文档反映最终关闭事实 | ✅ | README、规格、AC 评审与关闭报告统一到 `878c315` / CI `33151353534` |
 
-本次是完整的内部加固切片，后续只需独立评审与远端 CI，不需要重写实现。
+本次是完整的内部加固切片；维护提交的首轮远端 CI 已完成，后续只需最终证据 SHA 复验与独立评审，不需要重写实现。
 
 ## 功能验收
 
@@ -71,10 +73,21 @@ created: 2026-08-29
 | 阶段 1 Smoke | 通过：`INTAKE → CLARIFY → RESEARCH`，Run v3，Requirement v2，`phase2_calls=0` |
 | Playwright | 2/2 通过 |
 | `git diff --check` | 通过 |
+| 远端 CI 首轮 | run `33237865491`，绑定 `edd0ef40592a25b1fcd0ae9017d4900eef90f244`，三个 job 全部成功 |
+
+### 远端 CI 首轮明细
+
+| Job | Job ID | 时间（UTC） | 结果 |
+|---|---:|---|---|
+| Web 行为、类型与构建 | `99061912926` | 06:11:06～06:11:35 | success |
+| Python 全验证矩阵 | `99061913042` | 06:11:06～06:12:01 | success |
+| 隔离四服务 Phase 1 Smoke | `99062014740` | 06:12:04～06:13:52 | success |
+
+运行入口：[`33237865491`](https://github.com/HereisMichael/ai-stack-architect/actions/runs/33237865491)。该运行由修复提交的默认分支 `push` 事件自动触发；Compose job 从头构建镜像并完成四服务健康检查、API Smoke、Playwright 及资源清理。GitHub 对部分 v4/v6 Action 给出 Node.js 20 运行时弃用提示，但 runner 已强制使用 Node.js 24，三个 job 均成功；该平台提示不改变本轮验证结论。
 
 ### 本机镜像构建说明
 
-本机从头构建在读取 `docker/dockerfile:1` 时被外部网络阻断：Docker Engine 已配置 `http.docker.internal:3128`，但 `auth.docker.io` 的上游 IPv6 连接超时，失败发生在项目构建开始之前。为验证当前迁移，运行态检查复用了上一轮已验收的 API/Web 镜像，并把本分支 `0002_tenant_project_fk.py` 只读挂载到 API 镜像；因此该证据证明迁移与运行路径，不替代远端 CI 的全新镜像构建。合入门必须等待 PR CI 全绿。
+本机从头构建在读取 `docker/dockerfile:1` 时被外部网络阻断：Docker Engine 已配置 `http.docker.internal:3128`，但 `auth.docker.io` 的上游 IPv6 连接超时，失败发生在项目构建开始之前。为验证当前迁移，运行态检查复用了上一轮已验收的 API/Web 镜像，并把本分支 `0002_tenant_project_fk.py` 只读挂载到 API 镜像；因此该证据只证明迁移与运行路径。远端 run `33237865491` 已补齐全新镜像构建证据。
 
 ### 运行态纠偏记录
 
@@ -82,4 +95,4 @@ created: 2026-08-29
 
 ## 自检结论
 
-本地质量门满足提请独立评审的条件。合入条件仍包括：独立 reviewer 接受、PR 远端 CI 全绿；本报告不构成自我评审或合入批准。
+本地质量门和首轮远端 CI 满足提请独立评审的条件。最终关闭仍要求：证据文档提交后的最终 SHA 再次通过远端全矩阵，并由独立 reviewer 接受；本报告不构成自我评审或合入批准。

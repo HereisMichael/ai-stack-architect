@@ -58,3 +58,12 @@ created: 2026-08-29
 | **6. 预警策略** | 方案要求移动默认分支、改写 PR #1 历史或创建多个无语义远端分支时，说明修复已超出本轮范围，应重新对齐。 |
 | **7. 用户可见交互修正** | 无产品 UI 变化；默认分支每次 push 都获得可见、可追溯的 CI run，并可手工复验。 |
 | **8. 验收** | 修复提交 push 后自动创建同 SHA run，Python/Web/Compose 三 job 成功；手工入口存在；历史 PR #1 保持 CLOSED。 |
+
+## 修复结果
+
+- **批准：** operator 于 2026-08-29 明确批准修改 CI 触发器。
+- **Red：** 新增两个 Smoke 契约测试后，旧配置得到 2 failed / 6 passed：缺少 `workflow_dispatch`，push 分支仍为 `main`。
+- **Green：** `.github/workflows/ci.yml` 保留 `pull_request`，新增 `workflow_dispatch`，并把 push 分支改为 `feat/phase-1-requirements-state-machine`；8/8 通过。
+- **提交：** `edd0ef40592a25b1fcd0ae9017d4900eef90f244`（`fix: align ci triggers with default branch`）。
+- **远端验证：** push 自动创建 [`33237865491`](https://github.com/HereisMichael/ai-stack-architect/actions/runs/33237865491)，Web job `99061912926`、Python job `99061913042`、Compose job `99062014740` 全部成功。
+- **边界保持：** 没有创建或迁移 `main`，没有创建临时 base 分支，没有重开历史 PR #1。

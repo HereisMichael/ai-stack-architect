@@ -11,7 +11,7 @@ created: 2026-08-29
 
 **目标：** 在不重开阶段 1 功能范围的前提下，完成关闭后维护补丁的文档收敛、可追溯提交链、远端干净环境 CI、独立审核与最终证据归档。
 
-**实现方式：** 阶段 1 功能关闭基线保持为 `878c315`；关闭后维护补丁从 `8854cda` 分出，代码与本地质量门候选为 `d055ef1`。先修正实施计划中的过时遗留项，再通过阶段 1 长期分支触发远端 CI；CI 证据归档后再对最终 SHA 发起独立审核，不用作者自检替代 reviewer。
+**实现方式：** 阶段 1 功能关闭基线保持为 `878c315`；关闭后维护补丁从 `8854cda` 分出，代码与本地质量门候选为 `d055ef1`。先修正实施计划中的过时遗留项，再通过阶段 1 长期分支触发远端 CI；因远端不存在 `main`，经 operator 批准后由 `edd0ef4` 把 push 触发器对齐真实默认分支并增加 `workflow_dispatch`。CI 证据归档后再对最终 SHA 发起独立审核，不用作者自检替代 reviewer。
 
 **技术栈：** Git、GitHub Actions、GitHub CLI、Markdown、Alembic、PostgreSQL 16、pytest、pnpm、Playwright、Docker Compose。
 
@@ -120,11 +120,13 @@ git push origin feat/phase-1-requirements-state-machine
 
 ### 任务 3：建立远端 CI 评审入口
 
-**文件：** 无产品文件修改。
+**文件：**
+- 修改：`.github/workflows/ci.yml`
+- 修改：`tests/smoke/test_compose_contract.py`
 
 **接口：**
 - 输入：远端阶段 1 长期分支的维护候选 SHA。
-- 输出：针对 `main` 的新 PR 与绑定候选 SHA 的 GitHub Actions 全矩阵。
+- 输出：默认分支 push 自动触发、operator 可手工复验，并把 GitHub Actions 全矩阵绑定到候选 SHA。
 
 - [x] **步骤 1：检查是否已有对应开放 PR**
 
@@ -134,21 +136,17 @@ gh pr list --head feat/phase-1-requirements-state-machine --state open
 
 预期：若已有开放 PR 就复用；若没有则创建新 PR，不重写已关闭 PR #1 的历史。
 
-- [ ] **步骤 2：创建维护 PR（仅在不存在时）**
+- [x] **步骤 2：修正默认分支 CI 触发器**
 
-PR 标题：`fix: close phase one maintenance gaps`
+先增加两个契约测试，分别要求存在 `workflow_dispatch` 和默认分支 push 触发；旧配置稳定得到 2 failed / 6 passed。经 operator 明确批准后，把 push 过滤器从不存在的 `main` 改为 `feat/phase-1-requirements-state-machine`，保留 `pull_request`，新增 `workflow_dispatch`；最小修复后 8/8 通过。修复提交为 `edd0ef4`。
 
-PR 正文必须包含：What / Why / Tradeoff / Open Questions / Next Action，以及维护候选 SHA、P0-2 Red→Green 证据、本地测试矩阵、Docker Hub 本机限制和“不得自行合并”的声明。
+- [x] **步骤 3：等待首轮远端 CI**
 
-- [ ] **步骤 3：等待远端 CI**
+运行：[`33237865491`](https://github.com/HereisMichael/ai-stack-architect/actions/runs/33237865491)
 
-```powershell
-gh pr checks <PR编号> --watch
-```
+结果：`edd0ef40592a25b1fcd0ae9017d4900eef90f244` 由 `push` 自动触发，Python、Web、Compose 三个 job 全部成功；Compose 包含全新镜像构建、四服务健康检查、Smoke 与 Playwright。
 
-预期：Python、Web、Compose 三个 job 全部成功；任何失败必须按日志定位根因，不能用 retry 掩盖。
-
-> **执行阻塞记录（2026-08-29）：** 远端默认分支已是 `feat/phase-1-requirements-state-machine`，不存在 `main`；CI push 过滤器却只监听 `main`，默认分支也不能向自身创建 PR。创建 `base=main` 的 PR 稳定失败。根因与候选方案见 `docs/bug-report/ci-trigger-default-branch-mismatch/bug-report.md`。推荐修复会改变长期 CI 行为，等待 operator 批准后再实施。
+> **阻塞关闭记录（2026-08-29）：** 远端默认分支已是 `feat/phase-1-requirements-state-machine`，不存在 `main`；CI push 过滤器却只监听 `main`，默认分支也不能向自身创建 PR。operator 批准推荐方案后，`edd0ef4` 修复了长期触发入口，且没有创建 `main`、临时 base 分支或重开历史 PR #1。根因与 Red→Green 证据见 `docs/bug-report/ci-trigger-default-branch-mismatch/bug-report.md`。
 
 ---
 
@@ -157,28 +155,25 @@ gh pr checks <PR编号> --watch
 **文件：**
 - 修改：`docs/superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md`
 - 修改：`docs/review/phase-1-followup-quality-gate.md`
+- 修改：`docs/bug-report/ci-trigger-default-branch-mismatch/bug-report.md`
 
 **接口：**
-- 输入：首次维护 PR CI 的 run ID、PR 编号、候选 SHA。
+- 输入：首次默认分支 CI 的 run ID、job ID、候选 SHA 与时间。
 - 输出：仓库内可追溯的远端证据，以及包含证据文档的最终候选 SHA。
 
-- [ ] **步骤 1：写入首次 CI 证据**
+- [x] **步骤 1：写入首次 CI 证据**
 
-记录 PR、run、三个 job 结果、候选 SHA 和运行时间；不得只写“全绿”。
+首次运行 `33237865491` 在 `2026-08-29T06:11:03Z`～`06:13:53Z` 执行：Web job `99061912926`、Python job `99061913042`、Compose job `99062014740` 均为 `success`，绑定 SHA `edd0ef40592a25b1fcd0ae9017d4900eef90f244`。
 
 - [ ] **步骤 2：提交并推送证据文档**
 
 ```powershell
-git add docs/superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md docs/review/phase-1-followup-quality-gate.md
+git add docs/superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md docs/review/phase-1-followup-quality-gate.md docs/bug-report/ci-trigger-default-branch-mismatch/bug-report.md
 git commit -m "docs: record phase one maintenance verification"
 git push origin feat/phase-1-requirements-state-machine
 ```
 
 - [ ] **步骤 3：等待最终 SHA 的第二次 CI**
-
-```powershell
-gh pr checks <PR编号> --watch
-```
 
 预期：包含证据文档的最终 SHA 再次通过 Python、Web、Compose 三个 job。
 
@@ -191,7 +186,7 @@ gh pr checks <PR编号> --watch
 - 视 reviewer 输出修改：`docs/review/phase-1-followup-quality-gate.md` 或新增独立评审记录。
 
 **接口：**
-- 输入：基线 `8854cda`、最终候选 SHA、PR 与两轮 CI 证据。
+- 输入：基线 `8854cda`、最终候选 SHA 与两轮 CI 证据。
 - 输出：独立 reviewer 的接受或阻塞意见，以及阶段 1 最终收口结论。
 
 - [ ] **步骤 1：准备五元组审核交接**
@@ -212,4 +207,4 @@ Critical/Important 必须在本轮修复、补测试、重新推送并重跑最�
 
 - [ ] **步骤 4：记录最终结论**
 
-只有独立审核接受、最终 SHA 三个 CI job 成功、计划内所有复选框关闭后，才能把本目标标记完成。PR 只用于干净环境 CI 与审核，不自行合并到 `main`。
+只有独立审核接受、最终 SHA 三个 CI job 成功、计划内所有复选框关闭后，才能把本目标标记完成。远端不存在 `main`，本轮不创建或迁移该分支，也不重开历史 PR #1。
