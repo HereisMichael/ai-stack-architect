@@ -209,14 +209,22 @@ gh pr list --head feat/phase-1-requirements-state-machine --state open
 
 Important 1 经真实 PostgreSQL 红灯确认后由 `29d286c` 修复；Important 2 由本次文档更新处理。Minor 1 已补强测试；Minor 2 按仓库无离线 SQL 使用证据记录为在线 PostgreSQL 迁移边界。修复后本地验证：迁移 8/8、Integration 29/29、Python 非集成 68/68、Web 9/9、类型检查与生产构建通过。
 
-- [ ] **步骤 4：推送审核修复并取得新冻结 SHA CI**
+- [x] **步骤 4：推送审核修复并取得新冻结 SHA CI**
 
-新冻结 SHA 必须通过 Python、Web、Compose 三个 job；任何失败按日志定位根因，不用 retry 掩盖。
+审核修复候选 `7cae7b2e78797af6f8d07643f0aacdf9844fb7b9` 已推送；run [`33240263212`](https://github.com/HereisMichael/ai-stack-architect/actions/runs/33240263212) 的 Python job `99068280924`、Web job `99068281020`、Compose job `99068402486` 全部成功。
 
-- [ ] **步骤 5：对新冻结 SHA 取得独立复审**
+- [x] **步骤 5：对审核修复候选取得第二次独立复审**
 
-Reviewer 必须核验 `29d286c` 的 `to_regclass` 语义、8 个迁移测试、文档四层身份与新 SHA CI，并给出 `Yes` 才能放行。
+第二个全新上下文 reviewer 核验 `29d286c` 的 `to_regclass` 语义、8 个迁移测试、文档四层身份与 run `33240263212`，结论为 `With fixes`：代码、测试与 CI 均接受，只剩 `docs/review/phase-0-fixes.md` 的“当前 schema”描述与新契约矛盾。
 
-- [ ] **步骤 6：记录最终结论**
+- [x] **步骤 6：处理第二次复审文档问题**
+
+本次更新把 P0-2 实施结果改为：通过 `to_regclass` 按完整 `search_path` 解析真实关系 OID，再按列关系定位外键；同时记录跨搜索路径与零/多候选测试。第二次审核的唯一 Important 已处理。
+
+## 最终外部冻结门
+
+步骤 6 的文档提交是最后一次仓库内容变更。其 SHA 必须通过远端 Python、Web、Compose 三 job，并由第三个全新上下文独立 reviewer 给出 `Yes`。这两项外部证据直接绑定该 SHA；为避免为了记录自身 run/verdict 而产生新 SHA，不再追加证据回写提交。该规则不降低门禁：任何 CI 失败或 Critical/Important 复审意见都必须重新打开修复循环。
+
+## 最终结论
 
 只有独立审核接受、最终 SHA 三个 CI job 成功、计划内所有复选框关闭后，才能把本目标标记完成。远端不存在 `main`，本轮不创建或迁移该分支，也不重开历史 PR #1。

@@ -27,7 +27,7 @@ created: 2026-08-26
 | [phase-1-preconditions.md](./phase-1-preconditions.md) | 阶段 1 开工前必须解决的设计前置项 | 写入阶段 1 计划，不修改当前代码 |
 | [phase-1-ac-review.md](./phase-1-ac-review.md) | 阶段 1 规格复核与实现验收证据 | 里程碑已关闭（AC-01～16、独立复核与 co-creator 批准均完成，2026-08-28）；[关闭记录](../superpowers/plans/2026-08-28-ai-stack-architect-phase-1-review-closeout.md) |
 | [phase-1-followup-quality-gate.md](./phase-1-followup-quality-gate.md) | 阶段 1 关闭后维护候选的质量门 | 初始维护实现 `d055ef1`、首次审核冻结候选 `db95285`、审核修复 `29d286c`；最终 CI 与复审按[最终收口实施计划](../superpowers/plans/2026-08-29-ai-stack-architect-phase-1-finalization.md)执行 |
-| [phase-1-maintenance-independent-review.md](./phase-1-maintenance-independent-review.md) | 阶段 1 关闭后维护独立审核及处理记录 | 首次审核 `8854cda..db95285` 为 `With fixes`；两个 Important 已处理，等待新冻结 SHA 复审 |
+| [phase-1-maintenance-independent-review.md](./phase-1-maintenance-independent-review.md) | 阶段 1 关闭后维护独立审核及处理记录 | 首次审核 `db95285` 与第二次复审 `7cae7b2` 均为 `With fixes`；最后一处 P0-2 文档契约已修正，等待本次冻结 SHA 的外部 CI 与最终独立 verdict |
 
 ## 执行约定
 

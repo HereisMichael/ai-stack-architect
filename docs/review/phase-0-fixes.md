@@ -52,7 +52,7 @@ uv run pytest tests/integration/test_migrations.py -v -m integration
 ```
 全部通过，且空库安装与旧库逐版升级两条路径均为绿色。
 
-**实施结果：** 迁移现按源表、目标表、列关系和当前 schema 从 PostgreSQL 系统目录发现旧外键名称；找不到唯一候选时显式失败。新增真实 PostgreSQL 集成测试覆盖非默认约束名升级路径，并保留 0001 不变。完整根因与 Red→Green 证据见 `docs/bug-report/migration-0002-generated-fk-name/bug-report.md`。
+**实施结果：** 迁移通过 `to_regclass` 按完整 `search_path` 解析源表和目标表的实际关系 OID，再按列关系从 PostgreSQL 系统目录发现旧外键名称；找不到唯一候选时显式失败。真实 PostgreSQL 集成测试覆盖非默认约束名、前置空 schema 的跨搜索路径升级，以及零/多候选 fail-closed；0001 保持不变。完整根因与 Red→Green 证据见 `docs/bug-report/migration-0002-generated-fk-name/bug-report.md`。
 
 ---
 

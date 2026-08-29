@@ -113,6 +113,8 @@ created: 2026-08-29
 - Important 1 已由 `29d286c` 修复并完成真实 `search_path` Red→Green。
 - Important 2 已由本次文档更新处理；详细问题和处理证据见[独立审核记录](./phase-1-maintenance-independent-review.md)。
 
+第二次独立复审核验了 `29d286c`、8 个迁移用例和 run `33240263212`：代码、测试与远端矩阵均成立，但 `docs/review/phase-0-fixes.md` 仍用“当前 schema”描述旧契约，因此 verdict 为 `With fixes`（Critical 0、Important 1、Minor 0）。本次更新已把该真相源改为 `to_regclass` 的完整 `search_path` 关系解析语义。
+
 ### 本机镜像构建说明
 
 本机从头构建在读取 `docker/dockerfile:1` 时被外部网络阻断：Docker Engine 已配置 `http.docker.internal:3128`，但 `auth.docker.io` 的上游 IPv6 连接超时，失败发生在项目构建开始之前。为验证当前迁移，运行态检查复用了上一轮已验收的 API/Web 镜像，并把本分支 `0002_tenant_project_fk.py` 只读挂载到 API 镜像；因此该证据只证明迁移与运行路径。远端 run `33237865491` 已补齐全新镜像构建证据。
@@ -123,4 +125,4 @@ created: 2026-08-29
 
 ## 自检结论
 
-审核修复后的本地矩阵已通过，首次独立审核问题已处理。最终关闭仍要求：新的冻结 SHA 通过远端 Python、Web、Compose 三 job，并由独立 reviewer 复审接受；本报告不构成自我评审或合入批准。
+审核修复后的本地矩阵已通过，两轮独立审核发现均已处理。最终关闭仍要求：本次文档更新生成的冻结 SHA 通过远端 Python、Web、Compose 三 job，并由第三个全新上下文独立 reviewer 给出 `Yes`；本报告不构成自我评审或合入批准。

@@ -37,3 +37,17 @@ created: 2026-08-29
 ## 复审门禁
 
 首次 verdict 不是关闭批准。审核修复必须形成新的冻结 SHA，完成同 SHA 远端三 job CI，并由独立 reviewer 对新范围给出 `Yes` 才能关闭本轮。
+
+## 第二次独立复审
+
+- **Reviewer：** 第二个全新上下文独立智能体 `/root/phase1_final_re_review`。
+- **范围：** 完整维护范围 `8854cda..7cae7b2e78797af6f8d07643f0aacdf9844fb7b9`；重点增量 `db95285..7cae7b2`。
+- **远端证据：** [`33240263212`](https://github.com/HereisMichael/ai-stack-architect/actions/runs/33240263212) 绑定 `7cae7b2e78797af6f8d07643f0aacdf9844fb7b9`；Python job `99068280924`、Web job `99068281020`、Compose job `99068402486` 全部成功。
+- **结论：** `With fixes`；Critical 0、Important 1、Minor 0。
+- **已关闭：** 首次审核的 `search_path` 代码问题、多候选/事务状态测试和在线迁移边界均被 reviewer 认定为 Closed。
+- **剩余发现：** `docs/review/phase-0-fixes.md` 仍写“当前 schema”，与 `to_regclass` 的完整 `search_path` 契约冲突。
+- **处理：** 本次文档更新已把 P0-2 真相源改为“按完整 `search_path` 解析实际关系 OID”，并同步跨搜索路径及零/多候选测试范围。
+
+## 最终外部冻结门
+
+本次文档更新生成新的冻结 SHA 后，必须满足以下外部证据：同 SHA GitHub Actions Python/Web/Compose 三 job 成功，且第三个全新上下文独立 reviewer 对该 SHA 给出 `Yes`。这些结果直接绑定冻结 SHA；为避免仅为抄写自身 run/verdict 而递归改变 SHA，不再创建证据回写提交。
